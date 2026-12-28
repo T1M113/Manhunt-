@@ -155,9 +155,7 @@
     <script>
         const FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
 
-        // Automatischer Spiel-Code: JAGD_YYYY-MM-DD
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('room-input').value = `JAGD_${today}`;
+        document.getElementById('room-input').value = `JAGD_2026-12-28`;
 
         let selectedCount = 2;
         let selectedRole = 'Hunter';
@@ -179,7 +177,6 @@
         let speedHuntNotified = false;
         let lastHandledScan = 0;
 
-        // Einmal-Joker Status
         let speedHuntUsed = false;
         let scanUsed = false;
         let invisUsed = false;
@@ -233,7 +230,6 @@
             badge.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
             document.getElementById('player-label-info').innerText = playerName;
 
-            // Teilnehmerzahl in Firebase sichern
             fetch(`${FIREBASE_URL}/games/${roomCode}/config/totalPlayers.json`, {
                 method: 'PUT',
                 body: JSON.stringify(selectedCount)
@@ -441,4 +437,10 @@
             const btn = document.getElementById('secret-ping-btn');
             btn.classList.add('used');
             btn.disabled = true;
-    
+            btn.innerText = "Geheimer Ping (genutzt)";
+            sendPing(false);
+        }
+
+        function syncGameState() {
+            fetch(`${FIREBASE_URL}/games/${roomCode}/state.json`)
+  
