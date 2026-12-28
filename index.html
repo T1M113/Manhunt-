@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manhunt Light</title>
+
+    <!-- 1. EXTERN: Wir laden die kostenlose Karten-Bibliothek "Leaflet" -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- 2. CSS: Das Design der App -->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+        body { background-color: #121212; color: #ffffff; height: 100vh; display: flex; flex-direction: column; }
+
+        /* Startbildschirm */
+        #setup-screen {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 100%; padding: 20px; gap: 25px; text-align: center;
+        }
+        h1 { font-size: 2.2rem; letter-spacing: 3px; color: #ff3b30; text-transform: uppercase; }
+        .section-label { font-size: 0.9rem; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
+        
+        .btn-group { display: flex; gap: 12px; width: 100%; max-width: 320px; }
+        .option-btn {
+            flex: 1; padding: 15px; border: 2px solid #333; background: #1e1e1e; color: white;
+            border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer;
+        }
+        /* Wenn ein Button ausgewählt ist */
+        .option-btn.active-jaeger { border-color: #ff3b30; background: #3d1412; }
+        .option-btn.active-gejagter { border-color: #007aff; background: #0d2540; }
+        .option-btn.active-time { border-color: #34c759; background: #10331a; }
+
+        #start-btn {
+            width: 100%; max-width: 320px; padding: 18px; background: #ff3b30; color: white;
+            border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Spielbildschirm (anfangs versteckt) */
+        #game-screen { display: none; flex-direction: column; height: 100%; }
+        
+        /* Obere Info-Leiste */
+        #hud {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 16px; background: #1c1c1e; border-bottom: 1px solid #333;
+        }
+        .hud-box { text-align: center; }
+        .hud-title { font-size: 0.7rem; color: #aaa; text-transform: uppercase; }
+        .hud-value { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        #role-badge { padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; }
+
+        /* Die Karte nimmt den gesamten restlichen Platz ein */
+        #map { flex: 1; width: 100%; background: #222; }
+        #gps-status { background: #2c2c2e; text-align: center; padding: 6px; font-size: 0.8rem; color: #ffcc00; }
+    </style>
+</head>
+<body>
+
+    <!-- STARTBILDSCHIRM -->
+    <div id="setup-screen">
+        <h1>Manhunt</h1>
+
+        <div style="width: 100%; max-width: 320px;">
+            <div class="section-label">1. Deine Rolle</div>
+            <div class="btn-group">
+                <button class="option-btn active-jaeger" id="btn-jaeger" onclick="selectRole('Jäger')">Jäger</button>
+                <button class="option-btn" id="btn-gejagter" onclick="selectRole('Gejagter')">Gejagter</button>
+            </div>
+        </div>
+
+        <div style="width: 100%; max-width: 320px;">
+            <div class="section-label">2. Spielzeit</div>
+            <div class="btn-group">
+                <button class="option-btn active-time" id="btn-30" onclick="selectTime(30)">30 Min</button>
+                <button class="option-btn" id="btn-60" onclick="selectTime(60)">60 Min</button>
+            </div>
+        </div>
+
+        <button id="start-btn" onclick="startGame()">Spiel starten</button>
+    </div>
+
+    <!-- SPIELBILDSCHIRM -->
+    <div id="game-screen">
+        <div id="hud">
+            <div id="role-badge">JÄGER</div>
+            <div class="hud-box">
+                <div class="hud-title">Restzeit</div>
+                <div class="hud-value" id="game-timer">30:00</div>
+            </div>
+            <div class="hud-box">
+                <div class="hud-title">Nächster Ping</div>
+                <div class="hud-value" id="ping-timer" style="color: #ffcc00;">03:00</div>
+            </div>
+        </div>
+        <div id="gps-status">Suche GPS-Signal...</div>
+        <div id="map"></div>
+    </div>
+
+    <!-- 3. JAVASCRIPT: Die Logik dahinter -->
+    <script>
+        // Standard-Einstellungen
+        let selectedRole = 'Jäger';
+        let selectedMinutes = 30;
+        let map, myMarker;
+        let gameSecondsLeft;
+        let pingSecondsLeft = 180; // 3 Minuten bis zum Ping
+
+        // Funktion: Rolle umschalten
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('btn-jaeger').className = 'option-btn' + (role === 'Jäger' ? ' active-jaeger' : '');
+            document.getElementById('btn-gejagter').className = 'option-btn' + (role === 'Gejagter' ? ' active-gejagter' : '');
+        }
+
+        // Funktion: Zeit umschalten (30 oder 60)
+        function selectTime(minutes) {
+            selectedMinutes = minutes;
+            document.getElementById('btn-30').className = 'option-btn' + (minutes === 30 ? ' active-time' : '');
+            document.getElementById('btn-60').className = 'option-btn' + (minutes === 60 ? ' active-time' : '');
+        }
+
+        // Funktion: Zeit schön als MM:SS formatieren (z.B. 04:09)
+        function formatTime(totalSeconds) {
+            let mins = Math.floor(totalSeconds / 60);
+            let secs = totalSeconds % 60;
+            return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+
+        // Spiel starten!
+        function startGame() {
+            // Startbildschirm ausblenden, Spielbildschirm einblenden
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+
+            // Rollen-Badge oben links anpassen
+            const badge = document.getElementById('role-badge');
+            badge.innerText = selectedRole.toUpperCase();
+            badge.style.background = selectedRole === 'Jäger' ? '#ff3b30' : '#007aff';
+
+            // Timer starten
+            gameSecondsLeft = selectedMinutes * 60;
+            document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
+            startTimers();
+
+            // Karte laden (Standard-Startpunkt erstmal Mitte Deutschland, bis GPS da ist)
+            map = L.map('map').setView([48.808, 9.277], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            // GPS-Ortung starten
+            startGPS();
+        }
+
+        // Die beiden Uhren jede Sekunde herunterzählen
+        function startTimers() {
+            setInterval(() => {
+                // Spielzeit
+                if (gameSecondsLeft > 0) {
+                    gameSecondsLeft--;
+                    document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
+                } else {
+                    document.getElementById('game-timer').innerText = "ENDE!";
+                }
+
+                // Ping-Timer
+                if (pingSecondsLeft > 0) {
+                    pingSecondsLeft--;
+                } else {
+                    pingSecondsLeft = 180; // Reset auf 3 Minuten
+                    // Hier senden wir in Baustein 2 dann den echten Ping ins Internet!
+                    alert("PING! Standort wurde aktualisiert.");
+                }
+                document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
+            }, 1000); // 1000 Millisekunden = 1 Sekunde
+        }
+
+        // GPS-Standort vom Gerät abfragen
+        function startGPS() {
+            if (!navigator.geolocation) {
+                document.getElementById('gps-status').innerText = "Kein GPS verfügbar.";
+                return;
+            }
+
+            // watchPosition aktualisiert sich automatisch, sobald du dich bewegst
+            navigator.geolocation.watchPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const accuracy = Math.round(position.coords.accuracy);
+
+                    document.getElementById('gps-status').innerText = `GPS aktiv (Genauigkeit: ca. ${accuracy}m)`;
+                    document.getElementById('gps-status').style.color = '#34c759';
+
+                    // Marker auf der Karte setzen oder verschieben
+                    if (!myMarker) {
+                        myMarker = L.circleMarker([lat, lng], {
+                            radius: 9,
+                            fillColor: selectedRole === 'Jäger' ? '#ff3b30' : '#007aff',
+                            color: '#ffffff',
+                            weight: 3,
+                            fillOpacity: 1
+                        }).addTo(map);
+                        map.setView([lat, lng], 16); // Karte direkt zu dir zoomen
+                    } else {
+                        myMarker.setLatLng([lat, lng]);
+                    }
+                },
+                (error) => {
+                    document.getElementById('gps-status').innerText = "GPS-Zugriff verweigert oder nicht möglich.";
+                    document.getElementById('gps-status').style.color = '#ff3b30';
+                },
+                { enableHighAccuracy: true } // Wichtig für genaues Handy-GPS
+            );
+        }
+    </script>
+</body>
+</html>
