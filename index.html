@@ -10,24 +10,20 @@
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background-color: #121212; color: #ffffff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        html, body { width: 100%; min-height: 100%; background-color: #121212; color: #ffffff; }
 
         #setup-screen {
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
             align-items: center;
-            height: 100%;
             width: 100%;
             padding: 20px 15px 40px;
             gap: 12px;
             text-align: center;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
         }
-        h1 { font-size: 2rem; letter-spacing: 2px; color: #ff3b30; text-transform: uppercase; flex-shrink: 0; }
+        h1 { font-size: 2rem; letter-spacing: 2px; color: #ff3b30; text-transform: uppercase; }
 
-        .info-box { width: 100%; max-width: 340px; padding: 12px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; font-size: 0.78rem; color: #ccc; text-align: left; line-height: 1.4; flex-shrink: 0; }
+        .info-box { width: 100%; max-width: 340px; padding: 12px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; font-size: 0.78rem; color: #ccc; text-align: left; line-height: 1.45; }
         .info-box strong { color: #fff; display: block; margin-top: 6px; }
         .info-box strong:first-child { margin-top: 0; }
         .info-box strong.hunter-title { color: #ff3b30; }
@@ -35,9 +31,9 @@
 
         .section-label { font-size: 0.78rem; color: #aaa; margin-bottom: 4px; text-transform: uppercase; text-align: left; width: 100%; }
 
-        .box-wrap { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+        .box-wrap { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
         .btn-group { display: flex; gap: 6px; width: 100%; }
-        .option-btn { flex: 1; padding: 12px 6px; border: 2px solid #333; background: #1e1e1e; color: white; border-radius: 10px; font-size: 0.95rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .option-btn { flex: 1; padding: 12px 6px; border: 2px solid #333; background: #1e1e1e; color: white; border-radius: 10px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
         .option-btn.active-count { border-color: #ffcc00; background: #3d330f; }
         .option-btn.active-hunter { border-color: #ff3b30; background: #3d1412; }
         .option-btn.active-player { border-color: #007aff; background: #0d2540; }
@@ -45,9 +41,19 @@
 
         .input-field { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #333; background: #1e1e1e; color: white; font-size: 1.05rem; text-align: center; font-weight: bold; }
 
-        #start-btn { width: 100%; max-width: 340px; padding: 15px; background: #ff3b30; color: white; border: none; border-radius: 10px; font-size: 1.15rem; font-weight: bold; cursor: pointer; margin-top: 6px; flex-shrink: 0; touch-action: manipulation; }
+        #start-btn { width: 100%; max-width: 340px; padding: 15px; background: #ff3b30; color: white; border: none; border-radius: 10px; font-size: 1.15rem; font-weight: bold; cursor: pointer; margin-top: 6px; }
+        .version-tag { font-size: 0.7rem; color: #555; margin-top: 4px; }
 
-        #game-screen { display: none; flex-direction: column; height: 100%; width: 100%; }
+        #game-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            flex-direction: column;
+            background: #121212;
+        }
 
         #hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1c1c1e; border-bottom: 1px solid #333; }
         .hud-box { text-align: center; }
@@ -62,7 +68,7 @@
         .control-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #1c1c1e; border-top: 1px solid #333; }
         .btn-row { display: flex; gap: 10px; }
 
-        button.action-btn { flex: 1; padding: 14px 10px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: bold; color: white; cursor: pointer; transition: opacity 0.2s; touch-action: manipulation; }
+        button.action-btn { flex: 1; padding: 14px 10px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: bold; color: white; cursor: pointer; }
         button.action-btn.used { background: #333 !important; color: #777; opacity: 0.65; cursor: not-allowed; box-shadow: none !important; }
 
         #speed-hunt-btn { background: #ff9500; }
@@ -74,12 +80,11 @@
 </head>
 <body>
 
-    <!-- STARTBILDSCHIRM -->
     <div id="setup-screen">
         <h1>Manhunt</h1>
 
         <div class="info-box">
-            <strong>Ziel:</strong> Hunter jagen Player. Player senden automatisch Pings.
+            <strong>Ziel:</strong> Hunter jagen Player. Player senden alle 3 Min. automatisch Pings.
             <strong>Allgemein:</strong> Alle nutzen denselben Spiel-Code. Jeder Joker ist pro Partie 1x nutzbar.
             <strong class="hunter-title">Hunter-Joker:</strong>
             • <em>Speed Hunt:</em> 3 Min. lang alle 30 Sek. ein Ping.<br>
@@ -102,34 +107,34 @@
         <div class="box-wrap">
             <div class="section-label">2. Teilnehmer gesamt</div>
             <div class="btn-group">
-                <button type="button" class="option-btn active-count" id="cnt-2" onclick="selectCount(2)">2</button>
-                <button type="button" class="option-btn" id="cnt-3" onclick="selectCount(3)">3</button>
-                <button type="button" class="option-btn" id="cnt-4" onclick="selectCount(4)">4</button>
-                <button type="button" class="option-btn" id="cnt-5" onclick="selectCount(5)">5</button>
-                <button type="button" class="option-btn" id="cnt-6" onclick="selectCount(6)">6</button>
+                <button type="button" class="option-btn active-count" id="cnt-2">2</button>
+                <button type="button" class="option-btn" id="cnt-3">3</button>
+                <button type="button" class="option-btn" id="cnt-4">4</button>
+                <button type="button" class="option-btn" id="cnt-5">5</button>
+                <button type="button" class="option-btn" id="cnt-6">6</button>
             </div>
         </div>
 
         <div class="box-wrap">
             <div class="section-label">3. Deine Rolle</div>
             <div class="btn-group">
-                <button type="button" class="option-btn active-hunter" id="btn-hunter" onclick="selectRole('Hunter')">Hunter</button>
-                <button type="button" class="option-btn" id="btn-player" onclick="selectRole('Player')">Player</button>
+                <button type="button" class="option-btn active-hunter" id="btn-hunter">Hunter</button>
+                <button type="button" class="option-btn" id="btn-player">Player</button>
             </div>
         </div>
 
         <div class="box-wrap">
             <div class="section-label">4. Spielzeit</div>
             <div class="btn-group">
-                <button type="button" class="option-btn active-time" id="btn-30" onclick="selectTime(30)">30 Min</button>
-                <button type="button" class="option-btn" id="btn-60" onclick="selectTime(60)">60 Min</button>
+                <button type="button" class="option-btn active-time" id="btn-30">30 Min</button>
+                <button type="button" class="option-btn" id="btn-60">60 Min</button>
             </div>
         </div>
 
-        <button type="button" id="start-btn" onclick="startGame()">Spiel starten</button>
+        <button type="button" id="start-btn">Spiel starten</button>
+        <div class="version-tag">v2.0</div>
     </div>
 
-    <!-- SPIELBILDSCHIRM -->
     <div id="game-screen">
         <div id="hud">
             <div>
@@ -151,283 +156,269 @@
 
         <div class="control-bar">
             <div id="hunter-controls" class="btn-row" style="display: none;">
-                <button type="button" id="speed-hunt-btn" class="action-btn" onclick="activateSpeedHunt()">Speed Hunt (1x)</button>
-                <button type="button" id="scan-btn" class="action-btn" onclick="activateRadarScan()">Radar-Scan (1x)</button>
+                <button type="button" id="speed-hunt-btn" class="action-btn">Speed Hunt (1x)</button>
+                <button type="button" id="scan-btn" class="action-btn">Radar-Scan (1x)</button>
             </div>
 
             <div id="player-controls" class="btn-row" style="display: none;">
-                <button type="button" id="invis-btn" class="action-btn" onclick="useInvisibility()">Unsichtbar (1x)</button>
-                <button type="button" id="secret-ping-btn" class="action-btn" onclick="useSecretPing()">Geheimer Ping (1x)</button>
+                <button type="button" id="invis-btn" class="action-btn">Unsichtbar (1x)</button>
+                <button type="button" id="secret-ping-btn" class="action-btn">Geheimer Ping (1x)</button>
             </div>
         </div>
     </div>
 
     <script>
-        const FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
+    (function() {
+        try {
+            var FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
 
-        let selectedCount = 2;
-        let selectedRole = 'Hunter';
-        let selectedMinutes = 30;
-        let playerName = 'Spieler';
-        let roomCode = '';
-        let myId = 'u_' + Math.random().toString(36).substring(2, 7);
-        let gameStartTime = 0;
+            var selectedCount = 2;
+            var selectedRole = 'Hunter';
+            var selectedMinutes = 30;
+            var playerName = 'Spieler';
+            var roomCode = '';
+            var myId = 'u_' + Math.random().toString(36).substring(2, 7);
+            var gameStartTime = 0;
 
-        let map = null;
-        let myMarker = null;
-        let targetMarkers = {};
-        let lastPingTimestamps = {};
-        let myLat = null;
-        let myLng = null;
+            var map = null;
+            var myMarker = null;
+            var targetMarkers = {};
+            var lastPingTimestamps = {};
+            var myLat = null;
+            var myLng = null;
 
-        let gameSecondsLeft = 1800;
-        let pingIntervalSeconds = 180;
-        let pingSecondsLeft = 180;
-        let speedHuntUntil = 0;
-        let speedHuntNotified = false;
-        let lastHandledScan = 0;
+            var gameSecondsLeft = 1800;
+            var pingIntervalSeconds = 180;
+            var pingSecondsLeft = 180;
+            var speedHuntUntil = 0;
+            var speedHuntNotified = false;
+            var lastHandledScan = 0;
 
-        let speedHuntUsed = false;
-        let scanUsed = false;
-        let invisUsed = false;
-        let invisActive = false;
-        let secretPingUsed = false;
+            var speedHuntUsed = false;
+            var scanUsed = false;
+            var invisUsed = false;
+            var invisActive = false;
+            var secretPingUsed = false;
 
-        function setTodayCode() {
-            const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            const input = document.getElementById('room-input');
-            if (input) {
-                input.value = 'JAGD_' + year + '-' + month + '-' + day;
-            }
-        }
+            // Heutiges Datum direkt setzen
+            var d = new Date();
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            document.getElementById('room-input').value = 'JAGD_' + y + '-' + m + '-' + day;
 
-        // Datum direkt beim Laden setzen
-        setTodayCode();
-
-        function selectCount(count) {
-            selectedCount = count;
+            // Auswahl-Buttons verbinden
             [2, 3, 4, 5, 6].forEach(function(n) {
-                document.getElementById('cnt-' + n).className = 'option-btn' + (n === count ? ' active-count' : '');
-            });
-        }
-
-        function selectRole(role) {
-            selectedRole = role;
-            document.getElementById('btn-hunter').className = 'option-btn' + (role === 'Hunter' ? ' active-hunter' : '');
-            document.getElementById('btn-player').className = 'option-btn' + (role === 'Player' ? ' active-player' : '');
-        }
-
-        function selectTime(minutes) {
-            selectedMinutes = minutes;
-            document.getElementById('btn-30').className = 'option-btn' + (minutes === 30 ? ' active-time' : '');
-            document.getElementById('btn-60').className = 'option-btn' + (minutes === 60 ? ' active-time' : '');
-        }
-
-        function formatTime(totalSeconds) {
-            const mins = Math.floor(totalSeconds / 60);
-            const secs = totalSeconds % 60;
-            return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-        }
-
-        function setStatus(text, isAlert) {
-            const el = document.getElementById('gps-status');
-            el.innerText = text;
-            el.className = isAlert ? 'alert' : '';
-        }
-
-        function startGame() {
-            const rawCode = document.getElementById('room-input').value.trim().toUpperCase();
-            roomCode = rawCode.replace(/[.#$\[\]\/]/g, '_');
-            playerName = document.getElementById('name-input').value.trim() || 'Spieler';
-
-            if (!roomCode) {
-                alert("Bitte einen Spiel-Code eingeben.");
-                return;
-            }
-
-            gameStartTime = Date.now();
-            lastHandledScan = gameStartTime;
-
-            document.getElementById('setup-screen').style.display = 'none';
-            document.getElementById('game-screen').style.display = 'flex';
-
-            const badge = document.getElementById('role-badge');
-            badge.innerText = selectedRole.toUpperCase();
-            badge.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
-            document.getElementById('player-label-info').innerText = playerName;
-
-            fetch(FIREBASE_URL + '/games/' + roomCode + '/config/totalPlayers.json', {
-                method: 'PUT',
-                body: JSON.stringify(selectedCount)
-            }).catch(function() {});
-
-            if (selectedRole === 'Hunter') {
-                document.getElementById('hunter-controls').style.display = 'flex';
-                setInterval(fetchPings, 3000);
-            } else {
-                document.getElementById('player-controls').style.display = 'flex';
-            }
-
-            setInterval(syncGameState, 2000);
-
-            gameSecondsLeft = selectedMinutes * 60;
-            document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
-            startTimers();
-
-            if (typeof L !== 'undefined') {
-                map = L.map('map').setView([48.808, 9.277], 15);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-                setTimeout(function() { map.invalidateSize(); }, 200);
-            } else {
-                setStatus("Karte konnte nicht geladen werden (Internet prüfen).", true);
-            }
-
-            startGPS();
-        }
-
-        function startTimers() {
-            setInterval(function() {
-                if (gameSecondsLeft > 0) {
-                    gameSecondsLeft--;
-                    document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
-                } else {
-                    document.getElementById('game-timer').innerText = "ENDE!";
-                }
-
-                if (speedHuntUntil > 0 && Date.now() >= speedHuntUntil) {
-                    speedHuntUntil = 0;
-                    pingIntervalSeconds = 180;
-                    speedHuntNotified = false;
-                    const shBtn = document.getElementById('speed-hunt-btn');
-                    if (shBtn) {
-                        shBtn.classList.remove('running');
-                        shBtn.innerText = "Speed Hunt (genutzt)";
-                    }
-                    setStatus("Speed Hunt beendet – wieder 3-Minuten-Takt.", false);
-                }
-
-                if (pingSecondsLeft > 0) {
-                    pingSecondsLeft--;
-                } else {
-                    pingSecondsLeft = pingIntervalSeconds;
-                    if (selectedRole === 'Player') {
-                        checkIfVisibleAndSend();
-                    }
-                }
-                document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
-            }, 1000);
-        }
-
-        function startGPS() {
-            if (!navigator.geolocation) {
-                setStatus("GPS wird von diesem Browser nicht unterstützt.", true);
-                return;
-            }
-            navigator.geolocation.watchPosition(function(position) {
-                myLat = position.coords.latitude;
-                myLng = position.coords.longitude;
-                const accuracy = Math.round(position.coords.accuracy);
-
-                if (selectedRole === 'Player' && !invisActive && speedHuntUntil === 0) {
-                    setStatus("GPS aktiv (±" + accuracy + "m)", false);
-                } else if (selectedRole === 'Hunter' && Object.keys(targetMarkers).length === 0) {
-                    setStatus("GPS aktiv (±" + accuracy + "m) – Warte auf Ping...", false);
-                }
-
-                if (map) {
-                    if (!myMarker) {
-                        myMarker = L.circleMarker([myLat, myLng], {
-                            radius: 9,
-                            fillColor: selectedRole === 'Hunter' ? '#ff3b30' : '#007aff',
-                            color: '#ffffff',
-                            weight: 3,
-                            fillOpacity: 1
-                        }).addTo(map);
-                        map.setView([myLat, myLng], 16);
-                    } else {
-                        myMarker.setLatLng([myLat, myLng]);
-                    }
-                }
-            }, function() {
-                setStatus("GPS-Freigabe fehlt oder Signal schwach.", true);
-            }, { enableHighAccuracy: true });
-        }
-
-        function checkIfVisibleAndSend() {
-            if (invisActive) {
-                setStatus("Unsichtbar-Joker aktiv: Ping übersprungen!", false);
-                invisActive = false;
-                return;
-            }
-            sendPing(false);
-        }
-
-        function sendPing(isForced) {
-            if (myLat === null || myLng === null) return;
-            const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const pingData = {
-                name: playerName,
-                lat: myLat,
-                lng: myLng,
-                time: now,
-                timestamp: Date.now(),
-                forced: !!isForced
-            };
-
-            fetch(FIREBASE_URL + '/games/' + roomCode + '/pings/' + myId + '.json', {
-                method: 'PUT',
-                body: JSON.stringify(pingData)
-            }).then(function() {
-                setStatus(isForced ? "RADAR-SCAN! Standort um " + now + " Uhr gesendet!" : "Ping gesendet um " + now + " Uhr", !!isForced);
-            }).catch(function() {});
-        }
-
-        function fetchPings() {
-            fetch(FIREBASE_URL + '/games/' + roomCode + '/pings.json')
-            .then(function(res) { return res.json(); })
-            .then(function(pings) {
-                if (!pings || !map) return;
-                Object.keys(pings).forEach(function(pid) {
-                    const ping = pings[pid];
-                    if (!ping || !ping.lat || !ping.lng) return;
-
-                    if (ping.timestamp !== lastPingTimestamps[pid]) {
-                        lastPingTimestamps[pid] = ping.timestamp;
-                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-
-                        if (!targetMarkers[pid]) {
-                            targetMarkers[pid] = L.circleMarker([ping.lat, ping.lng], {
-                                radius: 12,
-                                fillColor: '#007aff',
-                                color: '#ffcc00',
-                                weight: 4,
-                                fillOpacity: 0.9
-                            }).addTo(map);
-                        } else {
-                            targetMarkers[pid].setLatLng([ping.lat, ping.lng]);
-                        }
-                        const label = ping.name || 'Player';
-                        targetMarkers[pid].bindPopup('<b>' + label + ':</b> ' + ping.time + ' Uhr').openPopup();
-                        setStatus("PING von " + label + " um " + ping.time + " Uhr empfangen!", false);
-                    }
+                document.getElementById('cnt-' + n).addEventListener('click', function() {
+                    selectedCount = n;
+                    [2, 3, 4, 5, 6].forEach(function(k) {
+                        document.getElementById('cnt-' + k).className = 'option-btn' + (k === n ? ' active-count' : '');
+                    });
                 });
-            }).catch(function() {});
-        }
+            });
 
-        function activateSpeedHunt() {
-            if (speedHuntUsed) return;
-            speedHuntUsed = true;
+            document.getElementById('btn-hunter').addEventListener('click', function() {
+                selectedRole = 'Hunter';
+                document.getElementById('btn-hunter').className = 'option-btn active-hunter';
+                document.getElementById('btn-player').className = 'option-btn';
+            });
 
-            const btn = document.getElementById('speed-hunt-btn');
-            btn.classList.add('running', 'used');
-            btn.disabled = true;
-            btn.innerText = "Speed Hunt läuft!";
+            document.getElementById('btn-player').addEventListener('click', function() {
+                selectedRole = 'Player';
+                document.getElementById('btn-hunter').className = 'option-btn';
+                document.getElementById('btn-player').className = 'option-btn active-player';
+            });
 
-            const until = Date.now() + (3 * 60 * 1000);
-            speedHuntUntil = until;
-            pingIntervalSeconds = 30;
-            pingSecondsLeft = 30;
-            setStatus("SPEED HUNT AKTIV! 30-Sekunden
+            document.getElementById('btn-30').addEventListener('click', function() {
+                selectedMinutes = 30;
+                document.getElementById('btn-30').className = 'option-btn active-time';
+                document.getElementById('btn-60').className = 'option-btn';
+            });
+
+            document.getElementById('btn-60').addEventListener('click', function() {
+                selectedMinutes = 60;
+                document.getElementById('btn-30').className = 'option-btn';
+                document.getElementById('btn-60').className = 'option-btn active-time';
+            });
+
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('speed-hunt-btn').addEventListener('click', activateSpeedHunt);
+            document.getElementById('scan-btn').addEventListener('click', activateRadarScan);
+            document.getElementById('invis-btn').addEventListener('click', useInvisibility);
+            document.getElementById('secret-ping-btn').addEventListener('click', useSecretPing);
+
+            function formatTime(totalSeconds) {
+                var mins = Math.floor(totalSeconds / 60);
+                var secs = totalSeconds % 60;
+                return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            }
+
+            function setStatus(text, isAlert) {
+                var el = document.getElementById('gps-status');
+                el.innerText = text;
+                el.className = isAlert ? 'alert' : '';
+            }
+
+            function startGame() {
+                var rawCode = document.getElementById('room-input').value.trim().toUpperCase();
+                roomCode = rawCode.replace(/[.#$\[\]\/]/g, '_');
+                playerName = document.getElementById('name-input').value.trim() || 'Spieler';
+
+                if (!roomCode) {
+                    alert("Bitte einen Spiel-Code eingeben.");
+                    return;
+                }
+
+                gameStartTime = Date.now();
+                lastHandledScan = gameStartTime;
+
+                document.getElementById('setup-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'flex';
+
+                var badge = document.getElementById('role-badge');
+                badge.innerText = selectedRole.toUpperCase();
+                badge.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
+                document.getElementById('player-label-info').innerText = playerName;
+
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/config/totalPlayers.json', {
+                    method: 'PUT',
+                    body: JSON.stringify(selectedCount)
+                }).catch(function() {});
+
+                if (selectedRole === 'Hunter') {
+                    document.getElementById('hunter-controls').style.display = 'flex';
+                    setInterval(fetchPings, 3000);
+                } else {
+                    document.getElementById('player-controls').style.display = 'flex';
+                }
+
+                setInterval(syncGameState, 2000);
+
+                gameSecondsLeft = selectedMinutes * 60;
+                document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
+                startTimers();
+
+                if (typeof L !== 'undefined') {
+                    map = L.map('map').setView([48.808, 9.277], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+                    setTimeout(function() { map.invalidateSize(); }, 250);
+                } else {
+                    setStatus("Karte lädt noch oder kein Internet.", true);
+                }
+
+                startGPS();
+            }
+
+            function startTimers() {
+                setInterval(function() {
+                    if (gameSecondsLeft > 0) {
+                        gameSecondsLeft--;
+                        document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
+                    } else {
+                        document.getElementById('game-timer').innerText = "ENDE!";
+                    }
+
+                    if (speedHuntUntil > 0 && Date.now() >= speedHuntUntil) {
+                        speedHuntUntil = 0;
+                        pingIntervalSeconds = 180;
+                        speedHuntNotified = false;
+                        var shBtn = document.getElementById('speed-hunt-btn');
+                        if (shBtn) {
+                            shBtn.classList.remove('running');
+                            shBtn.innerText = "Speed Hunt (genutzt)";
+                        }
+                        setStatus("Speed Hunt beendet – wieder 3-Minuten-Takt.", false);
+                    }
+
+                    if (pingSecondsLeft > 0) {
+                        pingSecondsLeft--;
+                    } else {
+                        pingSecondsLeft = pingIntervalSeconds;
+                        if (selectedRole === 'Player') {
+                            checkIfVisibleAndSend();
+                        }
+                    }
+                    document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
+                }, 1000);
+            }
+
+            function startGPS() {
+                if (!navigator.geolocation) {
+                    setStatus("GPS wird von diesem Browser nicht unterstützt.", true);
+                    return;
+                }
+                navigator.geolocation.watchPosition(function(position) {
+                    myLat = position.coords.latitude;
+                    myLng = position.coords.longitude;
+                    var accuracy = Math.round(position.coords.accuracy);
+
+                    if (selectedRole === 'Player' && !invisActive && speedHuntUntil === 0) {
+                        setStatus("GPS aktiv (±" + accuracy + "m)", false);
+                    } else if (selectedRole === 'Hunter' && Object.keys(targetMarkers).length === 0) {
+                        setStatus("GPS aktiv (±" + accuracy + "m) – Warte auf Ping...", false);
+                    }
+
+                    if (map) {
+                        if (!myMarker) {
+                            myMarker = L.circleMarker([myLat, myLng], {
+                                radius: 9,
+                                fillColor: selectedRole === 'Hunter' ? '#ff3b30' : '#007aff',
+                                color: '#ffffff',
+                                weight: 3,
+                                fillOpacity: 1
+                            }).addTo(map);
+                            map.setView([myLat, myLng], 16);
+                        } else {
+                            myMarker.setLatLng([myLat, myLng]);
+                        }
+                    }
+                }, function() {
+                    setStatus("GPS-Freigabe fehlt oder Signal schwach.", true);
+                }, { enableHighAccuracy: true });
+            }
+
+            function checkIfVisibleAndSend() {
+                if (invisActive) {
+                    setStatus("Unsichtbar-Joker aktiv: Ping übersprungen!", false);
+                    invisActive = false;
+                    return;
+                }
+                sendPing(false);
+            }
+
+            function sendPing(isForced) {
+                if (myLat === null || myLng === null) return;
+                var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                var pingData = {
+                    name: playerName,
+                    lat: myLat,
+                    lng: myLng,
+                    time: now,
+                    timestamp: Date.now(),
+                    forced: !!isForced
+                };
+
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/pings/' + myId + '.json', {
+                    method: 'PUT',
+                    body: JSON.stringify(pingData)
+                }).then(function() {
+                    setStatus(isForced ? "RADAR-SCAN! Standort um " + now + " Uhr gesendet!" : "Ping gesendet um " + now + " Uhr", !!isForced);
+                }).catch(function() {});
+            }
+
+            function fetchPings() {
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/pings.json')
+                .then(function(res) { return res.json(); })
+                .then(function(pings) {
+                    if (!pings || !map) return;
+                    Object.keys(pings).forEach(function(pid) {
+                        var ping = pings[pid];
+                        if (!ping || !ping.lat || !ping.lng) return;
+
+                        if (ping.timestamp !== lastPingTimestamps[pid]) {
+                            lastPingTimestamps[pid] = ping.timestamp;
+                            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+
+                            if (!targetMarkers[pid]) {
+                                targetMarkers[pid] = L.circleMarker([ping.lat, ping.lng], {
+               
