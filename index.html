@@ -3,57 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Manhunt Light</title>
+    <title>Manhunt</title>
 
-    <!-- 1. EXTERN: Wir laden die kostenlose Karten-Bibliothek "Leaflet" -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- 2. CSS: Das Design der App -->
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-        body { background-color: #121212; color: #ffffff; height: 100vh; display: flex; flex-direction: column; }
+        body { background-color: #121212; color: #ffffff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* Startbildschirm */
         #setup-screen {
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            height: 100%; padding: 20px; gap: 25px; text-align: center;
+            height: 100%; padding: 20px; gap: 20px; text-align: center;
         }
         h1 { font-size: 2.2rem; letter-spacing: 3px; color: #ff3b30; text-transform: uppercase; }
-        .section-label { font-size: 0.9rem; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
+        .section-label { font-size: 0.85rem; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
         
-        .btn-group { display: flex; gap: 12px; width: 100%; max-width: 320px; }
+        .box-wrap { width: 100%; max-width: 320px; }
+        .btn-group { display: flex; gap: 12px; width: 100%; }
         .option-btn {
-            flex: 1; padding: 15px; border: 2px solid #333; background: #1e1e1e; color: white;
+            flex: 1; padding: 14px; border: 2px solid #333; background: #1e1e1e; color: white;
             border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer;
         }
-        /* Wenn ein Button ausgewählt ist */
         .option-btn.active-jaeger { border-color: #ff3b30; background: #3d1412; }
         .option-btn.active-gejagter { border-color: #007aff; background: #0d2540; }
         .option-btn.active-time { border-color: #34c759; background: #10331a; }
 
-        #start-btn {
-            width: 100%; max-width: 320px; padding: 18px; background: #ff3b30; color: white;
-            border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
-            margin-top: 10px;
+        #room-input {
+            width: 100%; padding: 14px; border-radius: 10px; border: 2px solid #333;
+            background: #1e1e1e; color: white; font-size: 1.1rem; text-align: center;
+            font-weight: bold; letter-spacing: 1px;
         }
 
-        /* Spielbildschirm (anfangs versteckt) */
+        #start-btn {
+            width: 100%; max-width: 320px; padding: 16px; background: #ff3b30; color: white;
+            border: none; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+        }
+
         #game-screen { display: none; flex-direction: column; height: 100%; }
         
-        /* Obere Info-Leiste */
         #hud {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 16px; background: #1c1c1e; border-bottom: 1px solid #333;
+            padding: 10px 14px; background: #1c1c1e; border-bottom: 1px solid #333;
         }
         .hud-box { text-align: center; }
-        .hud-title { font-size: 0.7rem; color: #aaa; text-transform: uppercase; }
-        .hud-value { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; }
-        #role-badge { padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; }
+        .hud-title { font-size: 0.65rem; color: #aaa; text-transform: uppercase; }
+        .hud-value { font-size: 1.25rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        #role-badge { padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; }
 
-        /* Die Karte nimmt den gesamten restlichen Platz ein */
+        #gps-status { background: #2c2c2e; text-align: center; padding: 8px; font-size: 0.85rem; color: #ffcc00; }
         #map { flex: 1; width: 100%; background: #222; }
-        #gps-status { background: #2c2c2e; text-align: center; padding: 6px; font-size: 0.8rem; color: #ffcc00; }
+
+        #manual-ping-btn {
+            display: none; width: 100%; padding: 16px; background: #007aff; color: white;
+            border: none; font-size: 1rem; font-weight: bold; cursor: pointer;
+        }
+        #manual-ping-btn:active { background: #005bb5; }
     </style>
 </head>
 <body>
@@ -62,16 +67,21 @@
     <div id="setup-screen">
         <h1>Manhunt</h1>
 
-        <div style="width: 100%; max-width: 320px;">
-            <div class="section-label">1. Deine Rolle</div>
+        <div class="box-wrap">
+            <div class="section-label">1. Spiel-Code (auf beiden Handys gleich)</div>
+            <input type="text" id="room-input" value="jagd1" placeholder="z.B. jagd99">
+        </div>
+
+        <div class="box-wrap">
+            <div class="section-label">2. Deine Rolle</div>
             <div class="btn-group">
                 <button class="option-btn active-jaeger" id="btn-jaeger" onclick="selectRole('Jäger')">Jäger</button>
                 <button class="option-btn" id="btn-gejagter" onclick="selectRole('Gejagter')">Gejagter</button>
             </div>
         </div>
 
-        <div style="width: 100%; max-width: 320px;">
-            <div class="section-label">2. Spielzeit</div>
+        <div class="box-wrap">
+            <div class="section-label">3. Spielzeit</div>
             <div class="btn-group">
                 <button class="option-btn active-time" id="btn-30" onclick="selectTime(30)">30 Min</button>
                 <button class="option-btn" id="btn-60" onclick="selectTime(60)">60 Min</button>
@@ -96,68 +106,75 @@
         </div>
         <div id="gps-status">Suche GPS-Signal...</div>
         <div id="map"></div>
+        <button id="manual-ping-btn" onclick="sendPing()">Jetzt Ping senden (Test)</button>
     </div>
 
-    <!-- 3. JAVASCRIPT: Die Logik dahinter -->
     <script>
-        // Standard-Einstellungen
+        const FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
+
         let selectedRole = 'Jäger';
         let selectedMinutes = 30;
-        let map, myMarker;
+        let roomCode = '';
+        let map, myMarker, targetMarker;
+        let myLat = null, myLng = null;
         let gameSecondsLeft;
-        let pingSecondsLeft = 180; // 3 Minuten bis zum Ping
+        let pingSecondsLeft = 180; // 3 Minuten
+        let lastPingTimestamp = 0;
 
-        // Funktion: Rolle umschalten
         function selectRole(role) {
             selectedRole = role;
             document.getElementById('btn-jaeger').className = 'option-btn' + (role === 'Jäger' ? ' active-jaeger' : '');
             document.getElementById('btn-gejagter').className = 'option-btn' + (role === 'Gejagter' ? ' active-gejagter' : '');
         }
 
-        // Funktion: Zeit umschalten (30 oder 60)
         function selectTime(minutes) {
             selectedMinutes = minutes;
             document.getElementById('btn-30').className = 'option-btn' + (minutes === 30 ? ' active-time' : '');
             document.getElementById('btn-60').className = 'option-btn' + (minutes === 60 ? ' active-time' : '');
         }
 
-        // Funktion: Zeit schön als MM:SS formatieren (z.B. 04:09)
         function formatTime(totalSeconds) {
             let mins = Math.floor(totalSeconds / 60);
             let secs = totalSeconds % 60;
             return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
         }
 
-        // Spiel starten!
         function startGame() {
-            // Startbildschirm ausblenden, Spielbildschirm einblenden
+            roomCode = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!roomCode) {
+                alert("Bitte gib einen Spiel-Code ein!");
+                return;
+            }
+
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-screen').style.display = 'flex';
 
-            // Rollen-Badge oben links anpassen
             const badge = document.getElementById('role-badge');
             badge.innerText = selectedRole.toUpperCase();
             badge.style.background = selectedRole === 'Jäger' ? '#ff3b30' : '#007aff';
 
-            // Timer starten
             gameSecondsLeft = selectedMinutes * 60;
             document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
             startTimers();
 
-            // Karte laden (Standard-Startpunkt erstmal Mitte Deutschland, bis GPS da ist)
             map = L.map('map').setView([48.808, 9.277], 15);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap'
             }).addTo(map);
 
-            // GPS-Ortung starten
             startGPS();
+
+            if (selectedRole === 'Gejagter') {
+                document.getElementById('manual-ping-btn').style.display = 'block';
+            } else {
+                // Jäger fragt sofort und dann alle 5 Sekunden die Datenbank ab
+                fetchPing();
+                setInterval(fetchPing, 5000);
+            }
         }
 
-        // Die beiden Uhren jede Sekunde herunterzählen
         function startTimers() {
             setInterval(() => {
-                // Spielzeit
                 if (gameSecondsLeft > 0) {
                     gameSecondsLeft--;
                     document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
@@ -165,55 +182,124 @@
                     document.getElementById('game-timer').innerText = "ENDE!";
                 }
 
-                // Ping-Timer
                 if (pingSecondsLeft > 0) {
                     pingSecondsLeft--;
                 } else {
-                    pingSecondsLeft = 180; // Reset auf 3 Minuten
-                    // Hier senden wir in Baustein 2 dann den echten Ping ins Internet!
-                    alert("PING! Standort wurde aktualisiert.");
+                    pingSecondsLeft = 180;
+                    if (selectedRole === 'Gejagter') {
+                        sendPing();
+                    }
                 }
                 document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
-            }, 1000); // 1000 Millisekunden = 1 Sekunde
+            }, 1000);
         }
 
-        // GPS-Standort vom Gerät abfragen
         function startGPS() {
             if (!navigator.geolocation) {
                 document.getElementById('gps-status').innerText = "Kein GPS verfügbar.";
                 return;
             }
 
-            // watchPosition aktualisiert sich automatisch, sobald du dich bewegst
             navigator.geolocation.watchPosition(
                 (position) => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
+                    myLat = position.coords.latitude;
+                    myLng = position.coords.longitude;
                     const accuracy = Math.round(position.coords.accuracy);
 
-                    document.getElementById('gps-status').innerText = `GPS aktiv (Genauigkeit: ca. ${accuracy}m)`;
-                    document.getElementById('gps-status').style.color = '#34c759';
+                    if (selectedRole === 'Gejagter' || lastPingTimestamp === 0) {
+                        document.getElementById('gps-status').innerText = `GPS aktiv (${accuracy}m) | Raum: ${roomCode}`;
+                        document.getElementById('gps-status').style.color = '#34c759';
+                    }
 
-                    // Marker auf der Karte setzen oder verschieben
                     if (!myMarker) {
-                        myMarker = L.circleMarker([lat, lng], {
+                        myMarker = L.circleMarker([myLat, myLng], {
                             radius: 9,
                             fillColor: selectedRole === 'Jäger' ? '#ff3b30' : '#007aff',
                             color: '#ffffff',
                             weight: 3,
                             fillOpacity: 1
                         }).addTo(map);
-                        map.setView([lat, lng], 16); // Karte direkt zu dir zoomen
+                        map.setView([myLat, myLng], 16);
                     } else {
-                        myMarker.setLatLng([lat, lng]);
+                        myMarker.setLatLng([myLat, myLng]);
                     }
                 },
                 (error) => {
-                    document.getElementById('gps-status').innerText = "GPS-Zugriff verweigert oder nicht möglich.";
+                    document.getElementById('gps-status').innerText = "GPS-Zugriff nicht möglich.";
                     document.getElementById('gps-status').style.color = '#ff3b30';
                 },
-                { enableHighAccuracy: true } // Wichtig für genaues Handy-GPS
+                { enableHighAccuracy: true }
             );
+        }
+
+        // GEJAGTER: Ping in Firebase speichern
+        function sendPing() {
+            if (myLat === null || myLng === null) {
+                alert("Warte noch auf GPS-Signal...");
+                return;
+            }
+
+            const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const pingData = {
+                lat: myLat,
+                lng: myLng,
+                time: now,
+                timestamp: Date.now()
+            };
+
+            fetch(`${FIREBASE_URL}/games/${roomCode}/lastPing.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(pingData)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Netzwerkfehler");
+                document.getElementById('gps-status').innerText = `Ping gespeichert um ${now} Uhr!`;
+                document.getElementById('gps-status').style.color = '#007aff';
+            })
+            .catch(() => {
+                document.getElementById('gps-status').innerText = "Fehler beim Senden (kein Netz?)";
+                document.getElementById('gps-status').style.color = '#ff3b30';
+            });
+        }
+
+        // JÄGER: Letzten Ping aus Firebase abrufen
+        function fetchPing() {
+            fetch(`${FIREBASE_URL}/games/${roomCode}/lastPing.json`)
+            .then(response => response.json())
+            .then(ping => {
+                if (!ping || !ping.lat || !ping.lng) return;
+
+                if (ping.timestamp !== lastPingTimestamp) {
+                    lastPingTimestamp = ping.timestamp;
+
+                    // Kurz vibrieren bei neuem Ping (Android)
+                    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+
+                    if (!targetMarker) {
+                        targetMarker = L.circleMarker([ping.lat, ping.lng], {
+                            radius: 12,
+                            fillColor: '#007aff',
+                            color: '#ffcc00',
+                            weight: 4,
+                            fillOpacity: 0.9
+                        }).addTo(map);
+                    } else {
+                        targetMarker.setLatLng([ping.lat, ping.lng]);
+                    }
+
+                    let distText = "";
+                    if (myLat !== null && myLng !== null) {
+                        const dist = Math.round(map.distance([myLat, myLng], [ping.lat, ping.lng]));
+                        distText = `<br>Entfernung: ca. ${dist} m`;
+                    }
+
+                    targetMarker.bindPopup(`<b>Letzter Ping:</b> ${ping.time} Uhr${distText}`).openPopup();
+                    document.getElementById('gps-status').innerText = `PING um ${ping.time} Uhr empfangen!`;
+                    document.getElementById('gps-status').style.color = '#ffcc00';
+                }
+            })
+            .catch(err => console.log("Abruf fehlgeschlagen", err));
         }
     </script>
 </body>
