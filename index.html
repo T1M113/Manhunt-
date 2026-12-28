@@ -61,7 +61,7 @@
 
         <div class="box-wrap">
             <div class="section-label">1. Spiel-Code (auf allen Handys gleich)</div>
-            <input type="text" id="room-input" placeholder="Wird automatisch gesetzt...">
+            <input type="text" id="room-input" value="JAGD_HEUTE" placeholder="JAGD_HEUTE">
         </div>
 
         <div class="box-wrap">
@@ -159,10 +159,6 @@
         let invisActive = false;
         let secretPingUsed = false;
 
-        // Automatischer Spiel-Code: JAGD_YYYY-MM-DD
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('room-input').value = `JAGD_${today}`;
-
         function selectCount(count) {
             selectedCount = count;
             [2, 3, 4, 5, 6].forEach(n => {
@@ -244,7 +240,6 @@
                     document.getElementById('game-timer').innerText = "ENDE!";
                 }
 
-                // Prüfen, ob Speed Hunt gerade abgelaufen ist
                 if (speedHuntUntil > 0 && Date.now() >= speedHuntUntil) {
                     speedHuntUntil = 0;
                     pingIntervalSeconds = 180;
@@ -309,7 +304,6 @@
             sendPing(false);
         }
 
-        // PLAYER: Ping senden
         function sendPing(isForced = false) {
             if (myLat === null || myLng === null) return;
             const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -329,7 +323,6 @@
             });
         }
 
-        // HUNTER: Alle Player-Pings abrufen
         function fetchPings() {
             fetch(`${FIREBASE_URL}/games/${roomCode}/pings.json`)
             .then(res => res.json())
@@ -364,7 +357,6 @@
             });
         }
 
-        // HUNTER: Speed Hunt (1x für 3 Minuten -> alle 30s Ping)
         function activateSpeedHunt() {
             if (speedHuntUsed) return;
             speedHuntUsed = true;
@@ -374,7 +366,7 @@
             btn.disabled = true;
             btn.innerText = "Speed Hunt läuft!";
 
-            const until = Date.now() + (3 * 60 * 1000); // 3 Minuten Dauer
+            const until = Date.now() + (3 * 60 * 1000);
             speedHuntUntil = until;
             pingIntervalSeconds = 30;
             pingSecondsLeft = 30;
@@ -386,7 +378,6 @@
             });
         }
 
-        // HUNTER: Radar-Scan (1x -> zwingt Player zum sofortigen Ping)
         function activateRadarScan() {
             if (scanUsed) return;
             scanUsed = true;
@@ -405,7 +396,6 @@
             });
         }
 
-        // PLAYER: Unsichtbarkeit (1x)
         function useInvisibility() {
             if (invisUsed) return;
             invisUsed = true;
@@ -418,7 +408,6 @@
             setStatus("Unsichtbarkeit für den nächsten Ping scharf!");
         }
 
-        // PLAYER: Geheimer Ping (1x)
         function useSecretPing() {
             if (secretPingUsed) return;
             secretPingUsed = true;
@@ -430,14 +419,12 @@
             sendPing(false);
         }
 
-        // SYNC: Speed Hunt & Radar-Scan abgleichen
         function syncGameState() {
             fetch(`${FIREBASE_URL}/games/${roomCode}/state.json`)
             .then(res => res.json())
             .then(state => {
                 if (!state) return;
 
-                // 1. Speed Hunt Check
                 if (state.speedHuntUntil && state.speedHuntUntil > Date.now()) {
                     speedHuntUntil = state.speedHuntUntil;
                     if (pingIntervalSeconds !== 30) {
@@ -447,4 +434,17 @@
                     if (selectedRole === 'Player' && !speedHuntNotified) {
                         speedHuntNotified = true;
                         if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
-                        setStatus("SPEE
+                        setStatus("SPEED HUNT! Alle 30 Sek. Ping (3 Min)!", true);
+                    }
+                }
+
+                if (selectedRole === 'Player' && state.scanTimestamp && state.scanTimestamp > lastHandledScan) {
+                    lastHandledScan = state.scanTimestamp;
+                    if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+                    sendPing(true);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
