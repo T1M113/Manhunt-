@@ -15,8 +15,10 @@
         #setup-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 15px; gap: 12px; text-align: center; overflow-y: auto; }
         h1 { font-size: 2rem; letter-spacing: 2px; color: #ff3b30; text-transform: uppercase; }
         
-        .info-box { width: 100%; max-width: 340px; padding: 10px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; font-size: 0.82rem; color: #ccc; text-align: left; line-height: 1.4; }
-        .info-box strong { color: #fff; }
+        .info-box { width: 100%; max-width: 340px; padding: 12px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; font-size: 0.78rem; color: #ccc; text-align: left; line-height: 1.4; }
+        .info-box strong { color: #fff; display: block; margin-top: 6px; }
+        .info-box strong.hunter-title { color: #ff3b30; }
+        .info-box strong.player-title { color: #007aff; }
 
         .section-label { font-size: 0.78rem; color: #aaa; margin-bottom: 4px; text-transform: uppercase; text-align: left; width: 100%; }
         
@@ -65,7 +67,13 @@
 
         <div class="info-box">
             <strong>Ziel:</strong> Hunter jagen Player. Player senden automatisch Pings.<br>
-            <strong>Regeln:</strong> Spielt alle mit demselben Code. Jeder Joker ist pro Partie 1x nutzbar.
+            <strong>Allgemein:</strong> Alle nutzen denselben Spiel-Code. Jeder Joker ist pro Partie 1x nutzbar.<br>
+            <strong class="hunter-title">Hunter-Joker:</strong><br>
+            • <em>Speed Hunt:</em> Zwingt Player für 3 Min. in einen 30-Sekunden-Ping-Intervall.<br>
+            • <em>Radar-Scan:</em> Zwingt alle Player sofort zu einem Live-Ping.<br>
+            <strong class="player-title">Player-Joker:</strong><br>
+            • <em>Unsichtbar:</em> Überspringt den nächsten regulären Ping.<br>
+            • <em>Geheimer Ping:</em> Löst manuell einen Ping aus (Täuschung).
         </div>
 
         <div class="box-wrap">
@@ -75,7 +83,7 @@
 
         <div class="box-wrap">
             <div class="section-label">1. Spiel-Code (auf allen Handys gleich)</div>
-            <input type="text" id="room-input" class="input-field" value="JAGD_HEUTE">
+            <input type="text" id="room-input" class="input-field">
         </div>
 
         <div class="box-wrap">
@@ -146,6 +154,10 @@
 
     <script>
         const FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
+
+        // Automatischer Spiel-Code: JAGD_YYYY-MM-DD
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('room-input').value = `JAGD_${today}`;
 
         let selectedCount = 2;
         let selectedRole = 'Hunter';
@@ -429,22 +441,4 @@
             const btn = document.getElementById('secret-ping-btn');
             btn.classList.add('used');
             btn.disabled = true;
-            btn.innerText = "Geheimer Ping (genutzt)";
-            sendPing(false);
-        }
-
-        function syncGameState() {
-            fetch(`${FIREBASE_URL}/games/${roomCode}/state.json`)
-            .then(res => res.json())
-            .then(state => {
-                if (!state) return;
-
-                if (state.speedHuntUntil && state.speedHuntUntil > Date.now()) {
-                    speedHuntUntil = state.speedHuntUntil;
-                    if (pingIntervalSeconds !== 30) {
-                        pingIntervalSeconds = 30;
-                        if (pingSecondsLeft > 30) pingSecondsLeft = 30;
-                    }
-                    if (selectedRole === 'Player' && !speedHuntNotified) {
-                        speedHuntNotified = true;
-                        if (navigator.vibrate) na
+    
