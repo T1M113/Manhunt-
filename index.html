@@ -305,6 +305,11 @@
         }
         #map { flex: 1; width: 100%; background: #12151c; }
 
+        /* CSS Dark Mode Filter (ohne API-Key!) */
+        #map.dark-mode .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
+        }
+
         /* Hell / Dunkel Karten-Umschalter */
         #map-theme-btn {
             position: absolute;
@@ -615,7 +620,8 @@
             <div class="rules-content">
                 <ul>
                     <li><strong>Ziel:</strong> Hunter fangen Player. Player senden regelmäßig automatische Pings.</li>
-                    <li><strong>Hunter-Joker:</strong> Speed Hunt (3 Min. lang alle 30s ein Ping), Radar-Scan (Live-Ping), Catch.</li>
+                    <li><strong>Hunter-Joker:</strong> Speed Hunt (3 Min. lang alle 30s ein Ping), Radar-Scan (Live-Ping).</li>
+                    <li><strong>Aktion (Hunter):</strong> Catch! markiert einen gefangenen Player.</li>
                     <li><strong>Player-Joker:</strong> Unsichtbar (überspringt 1 Ping), Hunter erfragen (Standort mit Zeitstempel).</li>
                 </ul>
             </div>
@@ -909,7 +915,6 @@
             var gameStartTime = 0;
 
             var map = null;
-            var darkTileLayer = null;
             var lightTileLayer = null;
             var isDarkMap = true;
             var myMarker = null;
@@ -1062,18 +1067,16 @@
                 });
             }
 
-            // === HELL / DUNKEL KARTE UMSCHALTEN ===
+            // === HELL / DUNKEL KARTE UMSCHALTEN (CSS-Filter ohne API-Key) ===
             function toggleMapTheme() {
-                if (!map || !darkTileLayer || !lightTileLayer) return;
+                var mapEl = document.getElementById('map');
                 var btn = document.getElementById('map-theme-btn');
                 if (isDarkMap) {
-                    map.removeLayer(darkTileLayer);
-                    lightTileLayer.addTo(map);
+                    mapEl.classList.remove('dark-mode');
                     isDarkMap = false;
                     btn.innerText = '🌙 Dunkel';
                 } else {
-                    map.removeLayer(lightTileLayer);
-                    darkTileLayer.addTo(map);
+                    mapEl.classList.add('dark-mode');
                     isDarkMap = true;
                     btn.innerText = '☀ Hell';
                 }
@@ -1424,18 +1427,13 @@
 
                 if (typeof L !== 'undefined') {
                     map = L.map('map').setView([48.808, 9.277], 15);
+                    document.getElementById('map').classList.add('dark-mode');
 
-                    darkTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                        attribution: '© OpenStreetMap © CARTO',
-                        subdomains: 'abcd',
-                        maxZoom: 20
-                    });
                     lightTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         attribution: '© OpenStreetMap',
                         maxZoom: 19
-                    });
+                    }).addTo(map);
 
-                    darkTileLayer.addTo(map);
                     setTimeout(function() { map.invalidateSize(); }, 250);
                 } else {
                     setStatus("Karte lädt noch oder kein Internet.", true);
