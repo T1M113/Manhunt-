@@ -567,27 +567,12 @@
             font-weight: bold;
             cursor: pointer;
         }
-        .modal-btn-row {
-            display: flex;
-            gap: 8px;
-        }
         .modal-close-btn {
-            flex: 1;
+            width: 100%;
             padding: 12px;
             border: 1px solid #4c5466;
             border-radius: 10px;
             background: #242934;
-            color: #fff;
-            font-size: 0.92rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .modal-restart-btn {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            background: #ff3b30;
             color: #fff;
             font-size: 0.92rem;
             font-weight: bold;
@@ -784,10 +769,7 @@
             <h2 id="end-modal-title" style="color: #ff3b30;">SPIEL BEENDET</h2>
             <p id="end-modal-text"></p>
             <div id="end-modal-stats" class="stats-summary" style="display: none;"></div>
-            <div class="modal-btn-row">
-                <button type="button" id="end-modal-ok" class="modal-close-btn">Schließen</button>
-                <button type="button" id="end-modal-restart" class="modal-restart-btn">Neue Runde</button>
-            </div>
+            <button type="button" id="end-modal-ok" class="modal-close-btn">Schließen</button>
         </div>
     </div>
 
@@ -1023,9 +1005,6 @@
             });
             document.getElementById('end-modal-ok').addEventListener('click', function() {
                 document.getElementById('end-modal').style.display = 'none';
-            });
-            document.getElementById('end-modal-restart').addEventListener('click', function() {
-                window.location.reload();
             });
 
             // Chat Event-Listener
