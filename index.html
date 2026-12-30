@@ -256,7 +256,7 @@
         </div>
 
         <button type="button" id="start-btn">Spiel starten</button>
-        <div class="version-tag">v2.3 (Wake Lock + Sound)</div>
+        <div class="version-tag">v2.4 (Wake Lock + Sound + Catch-Broadcast)</div>
     </div>
 
     <div id="game-screen">
@@ -367,7 +367,6 @@
                     var now = audioCtx.currentTime;
 
                     if (type === 'ping') {
-                        // Sonar-Ping
                         var osc = audioCtx.createOscillator();
                         var gain = audioCtx.createGain();
                         osc.type = 'sine';
@@ -381,7 +380,6 @@
                         osc.stop(now + 0.6);
                         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
                     } else if (type === 'speedhunt') {
-                        // 3x hektischer Alarm
                         for (var i = 0; i < 3; i++) {
                             var start = now + i * 0.25;
                             var sOsc = audioCtx.createOscillator();
@@ -398,7 +396,6 @@
                         }
                         if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 300]);
                     } else if (type === 'joker') {
-                        // Zweistufiger Chime für Joker
                         [523.25, 659.25].forEach(function(freq, idx) {
                             var jStart = now + idx * 0.12;
                             var jOsc = audioCtx.createOscillator();
@@ -414,7 +411,6 @@
                         });
                         if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
                     } else if (type === 'caught') {
-                        // Tiefer Signalton für Gefangen / Spielende
                         [392, 293.66].forEach(function(freq, idx) {
                             var cStart = now + idx * 0.22;
                             var cOsc = audioCtx.createOscillator();
@@ -469,6 +465,7 @@
             var hunterPingReceived = false;
 
             var playersCache = {};
+            var knownCaughtIds = {};
             var isCaught = false;
             var isGameOver = false;
 
@@ -558,7 +555,6 @@
             }
 
             function startGame() {
-                // Audio entsperren & Display wach halten
                 initAudio();
                 keepScreenAwake();
 
@@ -583,7 +579,6 @@
                 badge.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
                 document.getElementById('player-label-info').innerText = playerName;
 
-                // Config & Spieler in Firebase registrieren
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/config/totalPlayers.json', {
                     method: 'PUT',
                     body: JSON.stringify(selectedCount)
@@ -870,6 +865,24 @@
                 .then(function(players) {
                     if (!players) return;
                     playersCache = players;
+
+                    // Andere Spieler benachrichtigen, wenn ein neuer Player gefangen wurde
+                    Object.keys(players).forEach(function(id) {
+                        if (players[id] && players[id].role === 'Player' && players[id].caught === true) {
+                            if (!knownCaughtIds[id]) {
+                                knownCaughtIds[id] = true;
+                                if (id !== myId && !isGameOver) {
+                                    var remaining = Object.keys(players).filter(function(pid) {
+                                        return players[pid] && players[pid].role === 'Player' && !players[pid].caught;
+                                    }).length;
+                                    if (remaining > 0) {
+                                        playSound('caught');
+                                        setStatus("🚨 " + (players[id].name || 'Ein Player') + " wurde gefangen! Noch " + remaining + " im Spiel.", true);
+                                    }
+                                }
+                            }
+                        }
+                    });
 
                     var playerIds = Object.keys(players).filter(function(id) {
                         return players[id] && players[id].role === 'Player';
