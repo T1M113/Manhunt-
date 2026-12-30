@@ -793,6 +793,14 @@
                 }
             });
 
+            // === TASCHEN-SCHUTZ (beforeunload) ===
+            window.addEventListener('beforeunload', function(e) {
+                if (!isGameOver && !isCaught && document.getElementById('game-screen').style.display === 'flex') {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
             // === AUDIO & VIBRATION ENGINE ===
             var audioCtx = null;
             function initAudio() {
@@ -1858,3 +1866,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
