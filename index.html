@@ -823,3 +823,85 @@
                 }).catch(function() {});
 
                 setStatus("Radar-Scan ausgelöst! Warte auf Live-Positionen...", true);
+                }
+
+            function openCatchModal() {
+                if (isGameOver) return;
+                var listEl = document.getElementById('catch-player-list');
+                listEl.innerHTML = '';
+
+                var activePlayers = Object.keys(playersCache).filter(function(id) {
+                    return playersCache[id] && playersCache[id].role === 'Player' && !playersCache[id].caught;
+                });
+
+                if (activePlayers.length === 0) {
+                    listEl.innerHTML = '<p style="color:#aaa;">Aktuell keine offenen Player im Spiel gefunden.</p>';
+                } else {
+                    activePlayers.forEach(function(pid) {
+                        var pName = playersCache[pid].name || 'Player';
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'catch-player-btn';
+                        btn.innerText = pName + ' gefangen!';
+                        btn.addEventListener('click', function() {
+                            if (confirm('Wirklich "' + pName + '" als gefangen markieren?')) {
+                                markPlayerCaught(pid, pName);
+                                document.getElementById('catch-modal').style.display = 'none';
+                            }
+                        });
+                        listEl.appendChild(btn);
+                    });
+                }
+
+                document.getElementById('catch-modal').style.display = 'flex';
+            }
+
+            function markPlayerCaught(pid, pName) {
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/players/' + pid + '/caught.json', {
+                    method: 'PUT',
+                    body: JSON.stringify(true)
+                }).then(function() {
+                    setStatus(pName + " wurde als gefangen markiert!", true);
+                    if (targetMarkers[pid]) {
+                        targetMarkers[pid].setStyle({ fillColor: '#777777' });
+                        targetMarkers[pid].setPopupContent('<strong>' + escapeHtml(pName) + '</strong> (GEFANGEN)');
+                    }
+                }).catch(function() {});
+            }
+
+            function useInvisibility() {
+                if (invisUsed || isCaught || isGameOver) return;
+                invisUsed = true;
+                invisActive = true;
+
+                var btn = document.getElementById('invis-btn');
+                btn.classList.add('used');
+                btn.innerText = "Unsichtbar (aktiv)";
+
+                setStatus("Unsichtbar-Joker aktiv: Nächster Ping wird übersprungen!", false);
+            }
+
+            function useAskHunter() {
+                if (askHunterUsed || isCaught || isGameOver) return;
+                askHunterUsed = true;
+                hunterReqTime = Date.now();
+                hunterPingReceived = false;
+
+                var btn = document.getElementById('ask-hunter-btn');
+                btn.classList.add('used');
+                btn.innerText = "Hunter erfragen (genutzt)";
+
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/events/hunterPingReq.json', {
+                    method: 'PUT',
+                    body: JSON.stringify(hunterReqTime)
+                }).catch(function() {});
+
+                setStatus("Hunter-Standort angefragt... warte auf Antwort.", true);
+            }
+        } catch (err) {
+            alert("Fehler beim Laden der App: " + err.message);
+        }
+    })();
+    </script>
+</body>
+</html>
