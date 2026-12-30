@@ -256,7 +256,7 @@
         </div>
 
         <button type="button" id="start-btn">Spiel starten</button>
-        <div class="version-tag">v2.2</div>
+        <div class="version-tag">v2.3 (Wake Lock + Sound)</div>
     </div>
 
     <div id="game-screen">
@@ -319,6 +319,121 @@
     (function() {
         try {
             var FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
+
+            // === SCREEN WAKE LOCK (Display bleibt während dem Spiel an) ===
+            var wakeLock = null;
+
+            async function keepScreenAwake() {
+                try {
+                    if ('wakeLock' in navigator) {
+                        wakeLock = await navigator.wakeLock.request('screen');
+                        console.log('Wake Lock aktiv');
+                    }
+                } catch (err) {
+                    console.log('Wake Lock nicht möglich:', err);
+                }
+            }
+
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible' && !isGameOver && document.getElementById('game-screen').style.display === 'flex') {
+                    keepScreenAwake();
+                }
+            });
+
+            // === AUDIO & VIBRATION ENGINE ===
+            var audioCtx = null;
+
+            function initAudio() {
+                try {
+                    if (!audioCtx) {
+                        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContextClass) {
+                            audioCtx = new AudioContextClass();
+                        }
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                } catch (err) {
+                    console.log('Audio init Fehler:', err);
+                }
+            }
+
+            function playSound(type) {
+                try {
+                    initAudio();
+                    if (!audioCtx) return;
+
+                    var now = audioCtx.currentTime;
+
+                    if (type === 'ping') {
+                        // Sonar-Ping
+                        var osc = audioCtx.createOscillator();
+                        var gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(880, now);
+                        osc.frequency.exponentialRampToValueAtTime(440, now + 0.5);
+                        gain.gain.setValueAtTime(0.3, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.6);
+                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                    } else if (type === 'speedhunt') {
+                        // 3x hektischer Alarm
+                        for (var i = 0; i < 3; i++) {
+                            var start = now + i * 0.25;
+                            var sOsc = audioCtx.createOscillator();
+                            var sGain = audioCtx.createGain();
+                            sOsc.type = 'sawtooth';
+                            sOsc.frequency.setValueAtTime(520, start);
+                            sOsc.frequency.linearRampToValueAtTime(780, start + 0.15);
+                            sGain.gain.setValueAtTime(0.22, start);
+                            sGain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+                            sOsc.connect(sGain);
+                            sGain.connect(audioCtx.destination);
+                            sOsc.start(start);
+                            sOsc.stop(start + 0.2);
+                        }
+                        if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 300]);
+                    } else if (type === 'joker') {
+                        // Zweistufiger Chime für Joker
+                        [523.25, 659.25].forEach(function(freq, idx) {
+                            var jStart = now + idx * 0.12;
+                            var jOsc = audioCtx.createOscillator();
+                            var jGain = audioCtx.createGain();
+                            jOsc.type = 'triangle';
+                            jOsc.frequency.setValueAtTime(freq, jStart);
+                            jGain.gain.setValueAtTime(0.25, jStart);
+                            jGain.gain.exponentialRampToValueAtTime(0.001, jStart + 0.25);
+                            jOsc.connect(jGain);
+                            jGain.connect(audioCtx.destination);
+                            jOsc.start(jStart);
+                            jOsc.stop(jStart + 0.25);
+                        });
+                        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+                    } else if (type === 'caught') {
+                        // Tiefer Signalton für Gefangen / Spielende
+                        [392, 293.66].forEach(function(freq, idx) {
+                            var cStart = now + idx * 0.22;
+                            var cOsc = audioCtx.createOscillator();
+                            var cGain = audioCtx.createGain();
+                            cOsc.type = 'square';
+                            cOsc.frequency.setValueAtTime(freq, cStart);
+                            cGain.gain.setValueAtTime(0.18, cStart);
+                            cGain.gain.exponentialRampToValueAtTime(0.001, cStart + 0.35);
+                            cOsc.connect(cGain);
+                            cGain.connect(audioCtx.destination);
+                            cOsc.start(cStart);
+                            cOsc.stop(cStart + 0.35);
+                        });
+                        if (navigator.vibrate) navigator.vibrate([500, 150, 500]);
+                    }
+                } catch (err) {
+                    console.log('Sound Fehler:', err);
+                }
+            }
 
             var selectedCount = 2;
             var selectedRole = 'Hunter';
@@ -443,6 +558,10 @@
             }
 
             function startGame() {
+                // Audio entsperren & Display wach halten
+                initAudio();
+                keepScreenAwake();
+
                 var rawCode = document.getElementById('room-input').value.trim().toUpperCase();
                 roomCode = rawCode.replace(/[.#$\[\]\/]/g, '_');
                 playerName = document.getElementById('name-input').value.trim() || 'Spieler';
@@ -578,6 +697,7 @@
             function checkIfVisibleAndSend() {
                 if (isCaught || isGameOver) return;
                 if (invisActive) {
+                    playSound('joker');
                     setStatus("Unsichtbar-Joker aktiv: Ping übersprungen!", false);
                     invisActive = false;
                     return;
@@ -638,7 +758,7 @@
 
                         if (ping.timestamp !== lastPingTimestamps[pid]) {
                             lastPingTimestamps[pid] = ping.timestamp;
-                            if (!playerCaught && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                            if (!playerCaught) playSound('ping');
 
                             var safeName = escapeHtml(ping.name || 'Spieler');
                             var safeTime = escapeHtml(ping.time || '');
@@ -676,7 +796,6 @@
                     Object.keys(hPings).forEach(function(hid) {
                         var ping = hPings[hid];
                         if (!ping || !ping.lat || !ping.lng) return;
-                        // Nur frische Pings seit Klick (mit 10 Sek. Puffer für Uhrzeitabweichung)
                         if (ping.timestamp >= hunterReqTime - 10000) {
                             foundFresh = true;
                             var safeName = escapeHtml(ping.name || 'Hunter');
@@ -702,7 +821,7 @@
 
                     if (foundFresh) {
                         hunterPingReceived = true;
-                        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                        playSound('ping');
                     }
                 }).catch(function() {});
             }
@@ -723,7 +842,7 @@
 
                         if (!speedHuntNotified) {
                             speedHuntNotified = true;
-                            if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+                            playSound('speedhunt');
                             setStatus("SPEED HUNT AKTIV! Pings alle 30 Sek.!", true);
                         }
                     }
@@ -731,7 +850,7 @@
                     if (events.radarScan && events.radarScan > lastHandledScan && events.radarScan > gameStartTime) {
                         lastHandledScan = events.radarScan;
                         if (selectedRole === 'Player' && !isCaught) {
-                            if (navigator.vibrate) navigator.vibrate([400, 100, 400]);
+                            playSound('joker');
                             sendPing(true);
                         }
                     }
@@ -739,7 +858,7 @@
                     if (events.hunterPingReq && events.hunterPingReq > lastHandledHunterReq && events.hunterPingReq > gameStartTime) {
                         lastHandledHunterReq = events.hunterPingReq;
                         if (selectedRole === 'Hunter') {
-                            if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+                            playSound('joker');
                             sendHunterPing();
                         }
                     }
@@ -760,7 +879,7 @@
                     if (selectedRole === 'Player' && !isCaught && players[myId] && players[myId].caught) {
                         isCaught = true;
                         stopGPS();
-                        if (navigator.vibrate) navigator.vibrate([500, 150, 500]);
+                        playSound('caught');
                         setStatus("DU WURDEST GEFANGEN! GPS-Tracking gestoppt.", true);
                         showEndModal("GEFANGEN!", "Der Hunter hat dich geschnappt. Dein GPS-Tracking wurde automatisch beendet.");
                     }
@@ -774,6 +893,7 @@
                         if (allCaught && !isGameOver) {
                             isGameOver = true;
                             stopGPS();
+                            playSound('caught');
                             document.getElementById('game-timer').innerText = "ENDE!";
                             setStatus("SPIEL BEENDET – Alle Player wurden gefangen!", true);
                             showEndModal("SPIEL BEENDET!", "Alle Player wurden gefangen. Die Jagd ist vorbei!");
@@ -790,6 +910,7 @@
             function activateSpeedHunt() {
                 if (speedHuntUsed || isGameOver) return;
                 speedHuntUsed = true;
+                playSound('speedhunt');
 
                 var btn = document.getElementById('speed-hunt-btn');
                 btn.classList.add('used', 'running');
@@ -812,6 +933,7 @@
             function activateRadarScan() {
                 if (scanUsed || isGameOver) return;
                 scanUsed = true;
+                playSound('joker');
 
                 var btn = document.getElementById('scan-btn');
                 btn.classList.add('used');
@@ -823,7 +945,7 @@
                 }).catch(function() {});
 
                 setStatus("Radar-Scan ausgelöst! Warte auf Live-Positionen...", true);
-                }
+            }
 
             function openCatchModal() {
                 if (isGameOver) return;
@@ -861,6 +983,7 @@
                     method: 'PUT',
                     body: JSON.stringify(true)
                 }).then(function() {
+                    playSound('caught');
                     setStatus(pName + " wurde als gefangen markiert!", true);
                     if (targetMarkers[pid]) {
                         targetMarkers[pid].setStyle({ fillColor: '#777777' });
@@ -873,6 +996,7 @@
                 if (invisUsed || isCaught || isGameOver) return;
                 invisUsed = true;
                 invisActive = true;
+                playSound('joker');
 
                 var btn = document.getElementById('invis-btn');
                 btn.classList.add('used');
@@ -886,6 +1010,7 @@
                 askHunterUsed = true;
                 hunterReqTime = Date.now();
                 hunterPingReceived = false;
+                playSound('joker');
 
                 var btn = document.getElementById('ask-hunter-btn');
                 btn.classList.add('used');
