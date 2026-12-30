@@ -13,52 +13,117 @@
         html, body {
             width: 100%;
             min-height: 100%;
-            background-color: #121212;
+            background-color: #0e1015;
             color: #ffffff;
             overflow-x: hidden;
             -webkit-text-size-adjust: 100%;
         }
 
+        /* === SETUP SCREEN (v2.7 Tactical UI) === */
         #setup-screen {
             display: block;
             width: 100%;
-            max-width: 380px;
+            max-width: 390px;
             margin: 0 auto;
-            padding: 20px 15px 120px;
-            text-align: center;
+            padding: 20px 16px 60px;
         }
-        h1 {
-            font-size: 2rem;
-            letter-spacing: 2px;
+        .setup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .setup-title-wrap h1 {
+            font-size: 1.55rem;
+            letter-spacing: 1px;
             color: #ff3b30;
             text-transform: uppercase;
-            margin-bottom: 14px;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .version-pill {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: #ff8e88;
+            background: rgba(255, 59, 48, 0.14);
+            border: 1px solid rgba(255, 59, 48, 0.45);
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+        .shield-badge {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1d24;
+            border: 1px solid #303642;
+            border-radius: 12px;
+            box-shadow: 0 0 14px rgba(255, 59, 48, 0.18);
         }
 
-        .info-box {
+        /* Einklappbare Spielregeln */
+        details.rules-box {
             width: 100%;
-            margin: 0 auto 16px;
-            padding: 12px;
-            background: #1e1e1e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            color: #ccc;
-            text-align: left;
-            line-height: 1.45;
+            margin: 0 auto 18px;
+            background: rgba(61, 20, 18, 0.55);
+            border: 1px solid rgba(255, 59, 48, 0.45);
+            border-radius: 12px;
+            overflow: hidden;
         }
-        .info-box strong { color: #fff; display: block; margin-top: 6px; }
-        .info-box strong:first-child { margin-top: 0; }
-        .info-box strong.hunter-title { color: #ff3b30; }
-        .info-box strong.player-title { color: #007aff; }
+        details.rules-box summary {
+            padding: 12px 14px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #ff6961;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+        details.rules-box summary::-webkit-details-marker { display: none; }
+        details.rules-box summary::before {
+            content: "▼";
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+        }
+        details.rules-box:not([open]) summary::before {
+            transform: rotate(-90deg);
+        }
+        .rules-content {
+            padding: 0 14px 12px 14px;
+            font-size: 0.8rem;
+            color: #e5e5e7;
+            line-height: 1.45;
+            text-align: left;
+        }
+        .rules-content ul {
+            padding-left: 16px;
+        }
+        .rules-content li {
+            margin-bottom: 5px;
+        }
+        .rules-content strong { color: #fff; }
 
         .section-label {
-            font-size: 0.78rem;
-            color: #aaa;
+            font-size: 0.72rem;
+            color: #9ea4b0;
             margin-bottom: 6px;
             text-transform: uppercase;
+            letter-spacing: 0.6px;
             text-align: left;
             display: block;
+            font-weight: 600;
+        }
+        .new-tag {
+            color: #ff9500;
+            font-weight: bold;
         }
 
         .box-wrap {
@@ -67,59 +132,103 @@
         }
         .btn-group {
             display: flex;
-            gap: 6px;
+            gap: 8px;
             width: 100%;
         }
         .option-btn {
             flex: 1;
             padding: 12px 6px;
-            border: 2px solid #333;
-            background: #1e1e1e;
-            color: white;
+            border: 1.5px solid #2c313c;
+            background: #1a1d24;
+            color: #d1d5db;
             border-radius: 10px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: bold;
             cursor: pointer;
             touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
         }
-        .option-btn.active-count { border-color: #ffcc00; background: #3d330f; }
-        .option-btn.active-hunter { border-color: #ff3b30; background: #3d1412; }
-        .option-btn.active-player { border-color: #007aff; background: #0d2540; }
-        .option-btn.active-time { border-color: #34c759; background: #10331a; }
+        .option-btn svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .option-btn.active-count {
+            border-color: #ffcc00;
+            background: rgba(255, 204, 0, 0.14);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
+        }
+        .option-btn.active-hunter {
+            border-color: #ff3b30;
+            background: rgba(255, 59, 48, 0.18);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 59, 48, 0.28);
+        }
+        .option-btn.active-player {
+            border-color: #007aff;
+            background: rgba(0, 122, 255, 0.18);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(0, 122, 255, 0.28);
+        }
+        .option-btn.active-time {
+            border-color: #34c759;
+            background: rgba(52, 199, 89, 0.15);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(52, 199, 89, 0.22);
+        }
+        .option-btn.active-interval {
+            border-color: #8e95a5;
+            background: #2b303b;
+            color: #fff;
+        }
 
         .input-field {
             width: 100%;
-            padding: 12px;
+            padding: 12px 14px;
             border-radius: 10px;
-            border: 2px solid #333;
-            background: #1e1e1e;
+            border: 1.5px solid #2c313c;
+            background: #1a1d24;
             color: white;
             font-size: 16px;
-            text-align: center;
+            text-align: left;
             font-weight: bold;
             -webkit-appearance: none;
             appearance: none;
             outline: none;
         }
         .input-field:focus {
-            border-color: #007aff;
+            border-color: #ff3b30;
         }
 
         #start-btn {
             width: 100%;
             padding: 15px;
-            background: #ff3b30;
+            background: linear-gradient(135deg, #d92d20 0%, #ff3b30 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 1.15rem;
+            border-radius: 12px;
+            font-size: 1.05rem;
             font-weight: bold;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
             cursor: pointer;
             margin-top: 8px;
             touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 18px rgba(255, 59, 48, 0.38);
         }
-        .version-tag { font-size: 0.7rem; color: #555; margin-top: 10px; }
+        #start-btn svg { width: 20px; height: 20px; }
+        .version-tag { font-size: 0.7rem; color: #666d7a; margin-top: 12px; text-align: center; }
 
+        /* === GAME SCREEN === */
         #game-screen {
             display: none;
             position: fixed;
@@ -129,21 +238,20 @@
             bottom: 0;
             height: 100dvh;
             flex-direction: column;
-            background: #121212;
+            background: #0e1015;
         }
 
-        #hud { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #1c1c1e; border-bottom: 1px solid #333; gap: 6px; }
+        #hud { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #171a21; border-bottom: 1px solid #2b303a; gap: 6px; }
         .hud-box { text-align: center; }
-        .hud-title { font-size: 0.62rem; color: #aaa; text-transform: uppercase; }
+        .hud-title { font-size: 0.62rem; color: #9ea4b0; text-transform: uppercase; }
         .hud-value { font-size: 1.1rem; font-weight: bold; font-variant-numeric: tabular-nums; }
         #role-badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; }
 
-        /* Chat Button im HUD */
         #open-chat-btn {
             position: relative;
-            background: #2c2c2e;
+            background: #242934;
             color: #fff;
-            border: 1px solid #444;
+            border: 1px solid #3c4252;
             border-radius: 8px;
             padding: 8px 10px;
             font-size: 0.8rem;
@@ -169,15 +277,105 @@
             box-shadow: 0 0 6px rgba(255, 59, 48, 0.8);
         }
 
-        #gps-status { background: #2c2c2e; text-align: center; padding: 7px 8px; font-size: 0.82rem; color: #ffcc00; }
+        /* Ping Fortschrittsbalken */
+        #ping-progress-wrap {
+            width: 100%;
+            height: 4px;
+            background: #1c2029;
+            overflow: hidden;
+        }
+        #ping-progress-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #34c759, #ffcc00);
+            transition: width 0.9s linear;
+        }
+        #ping-progress-bar.speedhunt {
+            background: linear-gradient(90deg, #ff3b30, #ff9500);
+        }
+
+        #gps-status { background: #1e222b; text-align: center; padding: 7px 8px; font-size: 0.8rem; color: #ffcc00; border-bottom: 1px solid #2b303a; }
         #gps-status.alert { background: #5c1612; color: #ffffff; font-weight: bold; }
-        #map { flex: 1; width: 100%; background: #222; }
 
-        .control-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #1c1c1e; border-top: 1px solid #333; }
-        .btn-row { display: flex; gap: 10px; }
+        .map-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+        }
+        #map { flex: 1; width: 100%; background: #12151c; }
 
-        button.action-btn { flex: 1; padding: 14px 10px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: bold; color: white; cursor: pointer; touch-action: manipulation; }
-        button.action-btn.used { background: #333 !important; color: #777; opacity: 0.65; cursor: not-allowed; box-shadow: none !important; }
+        /* Hell / Dunkel Karten-Umschalter */
+        #map-theme-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(23, 26, 33, 0.92);
+            color: #fff;
+            border: 1px solid #444c5e;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Pulsierende Radar-Marker */
+        .radar-marker {
+            position: relative;
+            width: 24px;
+            height: 24px;
+        }
+        .radar-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2.5px solid #fff;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+        .radar-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            animation: radarPulse 2s ease-out infinite;
+        }
+        .radar-hunter .radar-dot { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
+        .radar-hunter .radar-ring { border: 2px solid #ff3b30; background: rgba(255, 59, 48, 0.25); }
+        .radar-player .radar-dot { background: #007aff; box-shadow: 0 0 8px #007aff; }
+        .radar-player .radar-ring { border: 2px solid #007aff; background: rgba(0, 122, 255, 0.25); }
+        .radar-caught .radar-dot { background: #777; box-shadow: none; }
+        .radar-caught .radar-ring { display: none; }
+
+        @keyframes radarPulse {
+            0% {
+                width: 14px;
+                height: 14px;
+                opacity: 0.9;
+            }
+            100% {
+                width: 58px;
+                height: 58px;
+                opacity: 0;
+            }
+        }
+
+        .control-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #171a21; border-top: 1px solid #2b303a; }
+        .btn-row { display: flex; gap: 8px; }
+
+        button.action-btn { flex: 1; padding: 13px 8px; border: none; border-radius: 10px; font-size: 0.88rem; font-weight: bold; color: white; cursor: pointer; touch-action: manipulation; }
+        button.action-btn.used { background: #2c313c !important; color: #777; opacity: 0.65; cursor: not-allowed; box-shadow: none !important; }
 
         #speed-hunt-btn { background: #ff9500; }
         #speed-hunt-btn.running { background: #ff3b30 !important; color: #fff !important; opacity: 1 !important; box-shadow: 0 0 12px #ff3b30 !important; }
@@ -198,8 +396,8 @@
             padding: 16px;
         }
         .modal-card {
-            background: #1c1c1e;
-            border: 1px solid #444;
+            background: #1a1d24;
+            border: 1px solid #3c4252;
             border-radius: 14px;
             padding: 18px;
             width: 100%;
@@ -226,9 +424,9 @@
         }
         .chat-header h2 { margin: 0; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase; }
         .chat-close-x {
-            background: #2c2c2e;
+            background: #242934;
             color: #fff;
-            border: 1px solid #444;
+            border: 1px solid #3c4252;
             border-radius: 8px;
             padding: 6px 10px;
             font-weight: bold;
@@ -243,8 +441,8 @@
             flex: 1;
             padding: 9px 6px;
             border-radius: 8px;
-            border: 1px solid #333;
-            background: #121212;
+            border: 1px solid #2c313c;
+            background: #12151c;
             color: #aaa;
             font-size: 0.78rem;
             font-weight: bold;
@@ -263,8 +461,8 @@
             flex-direction: column;
             gap: 8px;
             padding: 6px 4px;
-            background: #121212;
-            border: 1px solid #2c2c2e;
+            background: #12151c;
+            border: 1px solid #2c313c;
             border-radius: 10px;
             margin-bottom: 10px;
         }
@@ -275,7 +473,7 @@
             line-height: 1.35;
             max-width: 88%;
             word-wrap: break-word;
-            background: #242426;
+            background: #242934;
             color: #fff;
             align-self: flex-start;
         }
@@ -321,8 +519,8 @@
             flex: 1;
             padding: 11px 12px;
             border-radius: 10px;
-            border: 1px solid #444;
-            background: #121212;
+            border: 1px solid #3c4252;
+            background: #12151c;
             color: #fff;
             font-size: 16px;
             outline: none;
@@ -340,8 +538,8 @@
         }
 
         .stats-summary {
-            background: #121212;
-            border: 1px solid #333;
+            background: #12151c;
+            border: 1px solid #2c313c;
             border-radius: 8px;
             padding: 10px 12px;
             margin-bottom: 16px;
@@ -351,7 +549,7 @@
         }
         .stats-summary strong.hunter-title { color: #ff3b30; display: block; margin-top: 4px; }
         .stats-summary strong.player-title { color: #007aff; display: block; margin-top: 8px; }
-        .stats-row { display: flex; justify-content: space-between; color: #eee; border-bottom: 1px solid #222; padding: 2px 0; }
+        .stats-row { display: flex; justify-content: space-between; color: #eee; border-bottom: 1px solid #222630; padding: 2px 0; }
         .stats-row:last-child { border-bottom: none; }
         .catch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
         .catch-player-btn {
@@ -364,14 +562,29 @@
             font-weight: bold;
             cursor: pointer;
         }
+        .modal-btn-row {
+            display: flex;
+            gap: 8px;
+        }
         .modal-close-btn {
-            width: 100%;
+            flex: 1;
             padding: 12px;
-            border: 1px solid #555;
+            border: 1px solid #4c5466;
             border-radius: 10px;
-            background: #2c2c2e;
+            background: #242934;
             color: #fff;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-restart-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #ff3b30;
+            color: #fff;
+            font-size: 0.92rem;
             font-weight: bold;
             cursor: pointer;
         }
@@ -380,19 +593,33 @@
 <body>
 
     <div id="setup-screen">
-        <h1>Manhunt</h1>
-
-        <div class="info-box">
-            <strong>Ziel:</strong> Hunter jagen Player. Player senden alle 3 Min. automatisch Pings. Sind alle Player gefangen, endet das Spiel.
-            <strong>Allgemein:</strong> Alle nutzen denselben Spiel-Code. Jeder Joker ist pro Partie 1x nutzbar.
-            <strong class="hunter-title">Hunter-Joker & Aktionen:</strong>
-            - <em>Speed Hunt:</em> 3 Min. lang alle 30 Sek. ein Ping.<br>
-            - <em>Radar-Scan:</em> Sofortiger Live-Ping aller Player.<br>
-            - <em>Catch:</em> Markiert einen gefangenen Player.
-            <strong class="player-title">Player-Joker:</strong>
-            - <em>Unsichtbar:</em> Überspringt den nächsten Ping.<br>
-            - <em>Hunter erfragen:</em> Zeigt den aktuellen Standort des Hunters (mit Zeitstempel).
+        <div class="setup-header">
+            <div class="setup-title-wrap">
+                <h1>Manhunt Tactical</h1>
+                <span class="version-pill">v2.7 (TACTICAL UPDATE)</span>
+            </div>
+            <div class="shield-badge">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#ff3b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="11" r="3"/>
+                    <line x1="12" y1="6" x2="12" y2="8"/>
+                    <line x1="12" y1="14" x2="12" y2="16"/>
+                    <line x1="7" y1="11" x2="9" y2="11"/>
+                    <line x1="15" y1="11" x2="17" y2="11"/>
+                </svg>
+            </div>
         </div>
+
+        <details class="rules-box">
+            <summary>Spielregeln & Joker</summary>
+            <div class="rules-content">
+                <ul>
+                    <li><strong>Ziel:</strong> Hunter fangen Player. Player senden regelmäßig automatische Pings.</li>
+                    <li><strong>Hunter-Joker:</strong> Speed Hunt (3 Min. lang alle 30s ein Ping), Radar-Scan (Live-Ping), Catch.</li>
+                    <li><strong>Player-Joker:</strong> Unsichtbar (überspringt 1 Ping), Hunter erfragen (Standort mit Zeitstempel).</li>
+                </ul>
+            </div>
+        </details>
 
         <div class="box-wrap">
             <label for="name-input" class="section-label">Dein Spielername</label>
@@ -400,12 +627,12 @@
         </div>
 
         <div class="box-wrap">
-            <label for="room-input" class="section-label">1. Spiel-Code (auf allen Handys gleich)</label>
+            <label for="room-input" class="section-label">Spiel-Code</label>
             <input type="text" id="room-input" class="input-field" value="" autocomplete="off" autocapitalize="characters">
         </div>
 
         <div class="box-wrap">
-            <div class="section-label">2. Teilnehmer gesamt</div>
+            <div class="section-label">Teilnehmer gesamt</div>
             <div class="btn-group">
                 <button type="button" class="option-btn active-count" id="cnt-2">2</button>
                 <button type="button" class="option-btn" id="cnt-3">3</button>
@@ -416,30 +643,62 @@
         </div>
 
         <div class="box-wrap">
-            <div class="section-label">3. Deine Rolle</div>
+            <div class="section-label">Deine Rolle</div>
             <div class="btn-group">
-                <button type="button" class="option-btn active-hunter" id="btn-hunter">Hunter</button>
-                <button type="button" class="option-btn" id="btn-player">Player</button>
+                <button type="button" class="option-btn active-hunter" id="btn-hunter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"/>
+                        <line x1="12" y1="2" x2="12" y2="6"/>
+                        <line x1="12" y1="18" x2="12" y2="22"/>
+                        <line x1="2" y1="12" x2="6" y2="12"/>
+                        <line x1="18" y1="12" x2="22" y2="12"/>
+                    </svg>
+                    HUNTER
+                </button>
+                <button type="button" class="option-btn" id="btn-player">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <line x1="12" y1="12" x2="16" y2="8"/>
+                    </svg>
+                    PLAYER
+                </button>
             </div>
         </div>
 
         <div class="box-wrap">
-            <div class="section-label">4. Spielzeit</div>
+            <div class="section-label">Spielzeit</div>
             <div class="btn-group">
                 <button type="button" class="option-btn active-time" id="btn-30">30 Min</button>
                 <button type="button" class="option-btn" id="btn-60">60 Min</button>
             </div>
         </div>
 
-        <button type="button" id="start-btn">Spiel starten</button>
-        <div class="version-tag">v2.6 (Wake Lock + Sound + Catch + KM + Team/Global-Chat)</div>
+        <div class="box-wrap">
+            <div class="section-label">Ping-Intervall <span class="new-tag">(NEU!)</span></div>
+            <div class="btn-group">
+                <button type="button" class="option-btn" id="int-2">2 Min</button>
+                <button type="button" class="option-btn active-interval" id="int-3">3 Min</button>
+                <button type="button" class="option-btn" id="int-5">5 Min</button>
+            </div>
+        </div>
+
+        <button type="button" id="start-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2a10 10 0 1 0 10 10"/>
+                <polygon points="16 2 22 8 16 8 16 2" fill="currentColor" stroke="none"/>
+            </svg>
+            Spiel starten
+        </button>
+        <div class="version-tag">v2.7 • Tactical UI • Dark & Hell Map</div>
     </div>
 
     <div id="game-screen">
         <div id="hud">
             <div>
                 <div id="role-badge">HUNTER</div>
-                <div id="player-label-info" style="font-size: 0.65rem; color: #aaa; margin-top: 2px; text-align: center;">Name</div>
+                <div id="player-label-info" style="font-size: 0.65rem; color: #9ea4b0; margin-top: 2px; text-align: center;">Name</div>
             </div>
             <div class="hud-box">
                 <div class="hud-title">Restzeit</div>
@@ -455,23 +714,31 @@
             </button>
         </div>
 
+        <div id="ping-progress-wrap">
+            <div id="ping-progress-bar"></div>
+        </div>
+
         <div id="gps-status">Suche GPS-Signal...</div>
-        <div id="map"></div>
+
+        <div class="map-wrapper">
+            <div id="map"></div>
+            <button type="button" id="map-theme-btn">☀ Hell</button>
+        </div>
 
         <div class="control-bar">
             <div id="hunter-controls" style="display: none; flex-direction: column; gap: 8px;">
                 <div class="btn-row">
-                    <button type="button" id="speed-hunt-btn" class="action-btn">Speed Hunt (1x)</button>
-                    <button type="button" id="scan-btn" class="action-btn">Radar-Scan (1x)</button>
+                    <button type="button" id="speed-hunt-btn" class="action-btn">⚡ Speed Hunt (1x)</button>
+                    <button type="button" id="scan-btn" class="action-btn">📡 Radar-Scan (1x)</button>
                 </div>
                 <div class="btn-row">
-                    <button type="button" id="catch-btn" class="action-btn">Catch! (Player gefangen)</button>
+                    <button type="button" id="catch-btn" class="action-btn">🎯 Catch! (Player gefangen)</button>
                 </div>
             </div>
 
             <div id="player-controls" class="btn-row" style="display: none;">
-                <button type="button" id="invis-btn" class="action-btn">Unsichtbar (1x)</button>
-                <button type="button" id="ask-hunter-btn" class="action-btn">Hunter erfragen (1x)</button>
+                <button type="button" id="invis-btn" class="action-btn">👻 Unsichtbar (1x)</button>
+                <button type="button" id="ask-hunter-btn" class="action-btn">📍 Hunter erfragen (1x)</button>
             </div>
         </div>
     </div>
@@ -511,7 +778,10 @@
             <h2 id="end-modal-title" style="color: #ff3b30;">SPIEL BEENDET</h2>
             <p id="end-modal-text"></p>
             <div id="end-modal-stats" class="stats-summary" style="display: none;"></div>
-            <button type="button" id="end-modal-ok" class="modal-close-btn">Verstanden</button>
+            <div class="modal-btn-row">
+                <button type="button" id="end-modal-ok" class="modal-close-btn">Schließen</button>
+                <button type="button" id="end-modal-restart" class="modal-restart-btn">Neue Runde</button>
+            </div>
         </div>
     </div>
 
@@ -520,19 +790,15 @@
         try {
             var FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
 
-            // === SCREEN WAKE LOCK (Display bleibt während dem Spiel an) ===
+            // === SCREEN WAKE LOCK ===
             var wakeLock = null;
-
             async function keepScreenAwake() {
                 try {
                     if ('wakeLock' in navigator) {
                         wakeLock = await navigator.wakeLock.request('screen');
                     }
-                } catch (err) {
-                    console.log('Wake Lock nicht möglich:', err);
-                }
+                } catch (err) {}
             }
-
             document.addEventListener('visibilitychange', function() {
                 if (document.visibilityState === 'visible' && !isGameOver && document.getElementById('game-screen').style.display === 'flex') {
                     keepScreenAwake();
@@ -541,28 +807,20 @@
 
             // === AUDIO & VIBRATION ENGINE ===
             var audioCtx = null;
-
             function initAudio() {
                 try {
                     if (!audioCtx) {
                         var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                        if (AudioContextClass) {
-                            audioCtx = new AudioContextClass();
-                        }
+                        if (AudioContextClass) audioCtx = new AudioContextClass();
                     }
-                    if (audioCtx && audioCtx.state === 'suspended') {
-                        audioCtx.resume();
-                    }
-                } catch (err) {
-                    console.log('Audio init Fehler:', err);
-                }
+                    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                } catch (err) {}
             }
 
             function playSound(type) {
                 try {
                     initAudio();
                     if (!audioCtx) return;
-
                     var now = audioCtx.currentTime;
 
                     if (type === 'ping') {
@@ -638,22 +896,25 @@
                         mOsc.stop(now + 0.14);
                         if (navigator.vibrate) navigator.vibrate(70);
                     }
-                } catch (err) {
-                    console.log('Sound Fehler:', err);
-                }
+                } catch (err) {}
             }
 
             var selectedCount = 2;
             var selectedRole = 'Hunter';
             var selectedMinutes = 30;
+            var basePingIntervalSeconds = 180;
             var playerName = 'Spieler';
             var roomCode = '';
             var myId = 'u_' + Math.random().toString(36).substring(2, 7);
             var gameStartTime = 0;
 
             var map = null;
+            var darkTileLayer = null;
+            var lightTileLayer = null;
+            var isDarkMap = true;
             var myMarker = null;
             var targetMarkers = {};
+            var targetCoords = {};
             var hunterMarkers = {};
             var lastPingTimestamps = {};
             var myLat = null;
@@ -666,7 +927,7 @@
             var lastSyncedMeters = 0;
 
             // === CHAT STATE ===
-            var activeChatChannel = 'team'; // 'team' oder 'global'
+            var activeChatChannel = 'team';
             var chatOpen = false;
             var chatMessagesCache = { team: [], global: [] };
             var seenChatIds = {};
@@ -694,14 +955,14 @@
             var isCaught = false;
             var isGameOver = false;
 
-            // Heutiges Datum direkt setzen
+            // Heutiges Datum setzen
             var d = new Date();
             var y = d.getFullYear();
             var m = String(d.getMonth() + 1).padStart(2, '0');
             var day = String(d.getDate()).padStart(2, '0');
             document.getElementById('room-input').value = 'JAGD_' + y + '-' + m + '-' + day;
 
-            // Auswahl-Buttons verbinden
+            // Auswahl-Buttons
             [2, 3, 4, 5, 6].forEach(function(n) {
                 document.getElementById('cnt-' + n).addEventListener('click', function() {
                     selectedCount = n;
@@ -735,17 +996,31 @@
                 document.getElementById('btn-60').className = 'option-btn active-time';
             });
 
+            // Ping-Intervall Auswahl (2 / 3 / 5 Min)
+            [2, 3, 5].forEach(function(mins) {
+                document.getElementById('int-' + mins).addEventListener('click', function() {
+                    basePingIntervalSeconds = mins * 60;
+                    [2, 3, 5].forEach(function(k) {
+                        document.getElementById('int-' + k).className = 'option-btn' + (k === mins ? ' active-interval' : '');
+                    });
+                });
+            });
+
             document.getElementById('start-btn').addEventListener('click', startGame);
             document.getElementById('speed-hunt-btn').addEventListener('click', activateSpeedHunt);
             document.getElementById('scan-btn').addEventListener('click', activateRadarScan);
             document.getElementById('catch-btn').addEventListener('click', openCatchModal);
             document.getElementById('invis-btn').addEventListener('click', useInvisibility);
             document.getElementById('ask-hunter-btn').addEventListener('click', useAskHunter);
+            document.getElementById('map-theme-btn').addEventListener('click', toggleMapTheme);
             document.getElementById('catch-cancel-btn').addEventListener('click', function() {
                 document.getElementById('catch-modal').style.display = 'none';
             });
             document.getElementById('end-modal-ok').addEventListener('click', function() {
                 document.getElementById('end-modal').style.display = 'none';
+            });
+            document.getElementById('end-modal-restart').addEventListener('click', function() {
+                window.location.reload();
             });
 
             // Chat Event-Listener
@@ -774,6 +1049,51 @@
                 var el = document.getElementById('gps-status');
                 el.innerText = text;
                 el.className = isAlert ? 'alert' : '';
+            }
+
+            // === RADAR MARKER ICON ===
+            function createRadarIcon(variant) {
+                return L.divIcon({
+                    className: 'radar-icon-wrap',
+                    html: '<div class="radar-marker radar-' + variant + '"><div class="radar-ring"></div><div class="radar-dot"></div></div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                    popupAnchor: [0, -10]
+                });
+            }
+
+            // === HELL / DUNKEL KARTE UMSCHALTEN ===
+            function toggleMapTheme() {
+                if (!map || !darkTileLayer || !lightTileLayer) return;
+                var btn = document.getElementById('map-theme-btn');
+                if (isDarkMap) {
+                    map.removeLayer(darkTileLayer);
+                    lightTileLayer.addTo(map);
+                    isDarkMap = false;
+                    btn.innerText = '🌙 Dunkel';
+                } else {
+                    map.removeLayer(lightTileLayer);
+                    darkTileLayer.addTo(map);
+                    isDarkMap = true;
+                    btn.innerText = '☀ Hell';
+                }
+            }
+
+            // === DISTANZ ZUM NÄCHSTEN ZIEL BERECHNEN ===
+            function getNearestTargetDistanceText() {
+                if (myLat === null || myLng === null || typeof L === 'undefined') return '';
+                var myPos = L.latLng(myLat, myLng);
+                var minDist = null;
+                Object.keys(targetCoords).forEach(function(pid) {
+                    if (playersCache[pid] && playersCache[pid].caught) return;
+                    var t = targetCoords[pid];
+                    if (!t) return;
+                    var dist = myPos.distanceTo(L.latLng(t.lat, t.lng));
+                    if (minDist === null || dist < minDist) minDist = dist;
+                });
+                if (minDist === null) return '';
+                if (minDist >= 1000) return (minDist / 1000).toFixed(2).replace('.', ',') + ' km';
+                return Math.round(minDist) + ' m';
             }
 
             // === CHAT FUNKTIONEN ===
@@ -871,39 +1191,34 @@
                 var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
                 var path = activeChatChannel === 'team' ? getTeamChatPath() : 'global';
 
-                var payload = {
-                    senderId: myId,
-                    name: playerName,
-                    role: selectedRole,
-                    text: text,
-                    time: now,
-                    timestamp: Date.now(),
-                    isSystem: false
-                };
-
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/chat/' + path + '.json', {
                     method: 'POST',
-                    body: JSON.stringify(payload)
-                }).then(function() {
-                    fetchChatMessages();
-                }).catch(function() {});
+                    body: JSON.stringify({
+                        senderId: myId,
+                        name: playerName,
+                        role: selectedRole,
+                        text: text,
+                        time: now,
+                        timestamp: Date.now(),
+                        isSystem: false
+                    })
+                }).then(function() { fetchChatMessages(); }).catch(function() {});
             }
 
             function sendSystemMessage(text) {
                 if (!roomCode) return;
                 var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-                var payload = {
-                    senderId: 'system',
-                    name: 'System',
-                    role: 'System',
-                    text: text,
-                    time: now,
-                    timestamp: Date.now(),
-                    isSystem: true
-                };
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/chat/global.json', {
                     method: 'POST',
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        senderId: 'system',
+                        name: 'System',
+                        role: 'System',
+                        text: text,
+                        time: now,
+                        timestamp: Date.now(),
+                        isSystem: true
+                    })
                 }).catch(function() {});
             }
 
@@ -956,9 +1271,7 @@
                     chatMessagesCache.global = newGlobal;
                     chatInitialized = true;
 
-                    if (hasNewIncoming && !chatOpen) {
-                        playSound('chat');
-                    }
+                    if (hasNewIncoming && !chatOpen) playSound('chat');
                     updateChatBadge();
                     if (chatOpen) renderChatMessages();
                 }).catch(function() {});
@@ -986,11 +1299,8 @@
                     if (!p) return;
                     var dist = (typeof p.distanceKm === 'number') ? p.distanceKm.toFixed(2) : '0.00';
                     var entry = { name: p.name || 'Spieler', dist: dist };
-                    if (p.role === 'Hunter') {
-                        hunters.push(entry);
-                    } else {
-                        runners.push(entry);
-                    }
+                    if (p.role === 'Hunter') hunters.push(entry);
+                    else runners.push(entry);
                 });
 
                 var html = '';
@@ -1038,9 +1348,7 @@
                         if (players) playersCache = players;
                         showEndModal(title, text, true);
                     })
-                    .catch(function() {
-                        showEndModal(title, text, true);
-                    });
+                    .catch(function() { showEndModal(title, text, true); });
                 }, 600);
             }
 
@@ -1068,6 +1376,9 @@
                 lastHandledScan = gameStartTime;
                 lastHandledHunterReq = gameStartTime;
 
+                pingIntervalSeconds = basePingIntervalSeconds;
+                pingSecondsLeft = basePingIntervalSeconds;
+
                 document.getElementById('setup-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'flex';
 
@@ -1077,9 +1388,12 @@
                 document.getElementById('player-label-info').innerText = playerName;
                 updateChatTabUI();
 
-                fetch(FIREBASE_URL + '/games/' + roomCode + '/config/totalPlayers.json', {
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/config.json', {
                     method: 'PUT',
-                    body: JSON.stringify(selectedCount)
+                    body: JSON.stringify({
+                        totalPlayers: selectedCount,
+                        pingIntervalSeconds: basePingIntervalSeconds
+                    })
                 }).catch(function() {});
 
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/players/' + myId + '.json', {
@@ -1105,11 +1419,23 @@
 
                 gameSecondsLeft = selectedMinutes * 60;
                 document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
+                document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
                 startTimers();
 
                 if (typeof L !== 'undefined') {
                     map = L.map('map').setView([48.808, 9.277], 15);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+                    darkTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                        attribution: '© OpenStreetMap © CARTO',
+                        subdomains: 'abcd',
+                        maxZoom: 20
+                    });
+                    lightTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap',
+                        maxZoom: 19
+                    });
+
+                    darkTileLayer.addTo(map);
                     setTimeout(function() { map.invalidateSize(); }, 250);
                 } else {
                     setStatus("Karte lädt noch oder kein Internet.", true);
@@ -1132,14 +1458,14 @@
 
                     if (speedHuntUntil > 0 && Date.now() >= speedHuntUntil) {
                         speedHuntUntil = 0;
-                        pingIntervalSeconds = 180;
+                        pingIntervalSeconds = basePingIntervalSeconds;
                         speedHuntNotified = false;
                         var shBtn = document.getElementById('speed-hunt-btn');
                         if (shBtn) {
                             shBtn.classList.remove('running');
-                            shBtn.innerText = "Speed Hunt (genutzt)";
+                            shBtn.innerText = "⚡ Speed Hunt (genutzt)";
                         }
-                        setStatus("Speed Hunt beendet – wieder 3-Minuten-Takt.", false);
+                        setStatus("Speed Hunt beendet – wieder Normal-Takt.", false);
                     }
 
                     if (pingSecondsLeft > 0) {
@@ -1150,7 +1476,13 @@
                             checkIfVisibleAndSend();
                         }
                     }
+
                     document.getElementById('ping-timer').innerText = formatTime(pingSecondsLeft);
+
+                    var bar = document.getElementById('ping-progress-bar');
+                    var pct = pingIntervalSeconds > 0 ? Math.max(0, Math.min(100, (pingSecondsLeft / pingIntervalSeconds) * 100)) : 0;
+                    bar.style.width = pct + '%';
+                    bar.className = speedHuntUntil > 0 ? 'speedhunt' : '';
                 }, 1000);
             }
 
@@ -1181,18 +1513,19 @@
 
                     if (selectedRole === 'Player' && !invisActive && speedHuntUntil === 0) {
                         setStatus("GPS aktiv (±" + accuracy + "m)", false);
-                    } else if (selectedRole === 'Hunter' && Object.keys(targetMarkers).length === 0) {
-                        setStatus("GPS aktiv (±" + accuracy + "m) – Warte auf Ping...", false);
+                    } else if (selectedRole === 'Hunter') {
+                        var distTxt = getNearestTargetDistanceText();
+                        if (distTxt) {
+                            setStatus("GPS (±" + accuracy + "m) • Distanz zum Ziel: " + distTxt, false);
+                        } else if (Object.keys(targetMarkers).length === 0) {
+                            setStatus("GPS aktiv (±" + accuracy + "m) – Warte auf Ping...", false);
+                        }
                     }
 
                     if (map) {
                         if (!myMarker) {
-                            myMarker = L.circleMarker([myLat, myLng], {
-                                radius: 9,
-                                fillColor: selectedRole === 'Hunter' ? '#ff3b30' : '#007aff',
-                                color: '#ffffff',
-                                weight: 3,
-                                fillOpacity: 1
+                            myMarker = L.marker([myLat, myLng], {
+                                icon: createRadarIcon(selectedRole === 'Hunter' ? 'hunter' : 'player')
                             }).addTo(map);
                             map.setView([myLat, myLng], 16);
                         } else {
@@ -1218,18 +1551,16 @@
             function sendPing(isForced) {
                 if (myLat === null || myLng === null || isCaught || isGameOver) return;
                 var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                var pingData = {
-                    name: playerName,
-                    lat: myLat,
-                    lng: myLng,
-                    time: now,
-                    timestamp: Date.now(),
-                    forced: !!isForced
-                };
-
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/pings/' + myId + '.json', {
                     method: 'PUT',
-                    body: JSON.stringify(pingData)
+                    body: JSON.stringify({
+                        name: playerName,
+                        lat: myLat,
+                        lng: myLng,
+                        time: now,
+                        timestamp: Date.now(),
+                        forced: !!isForced
+                    })
                 }).then(function() {
                     setStatus(isForced ? "RADAR-SCAN! Standort um " + now + " Uhr gesendet!" : "Ping gesendet um " + now + " Uhr", !!isForced);
                 }).catch(function() {});
@@ -1238,17 +1569,15 @@
             function sendHunterPing() {
                 if (myLat === null || myLng === null || isGameOver) return;
                 var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                var pingData = {
-                    name: playerName,
-                    lat: myLat,
-                    lng: myLng,
-                    time: now,
-                    timestamp: Date.now()
-                };
-
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/hunterPings/' + myId + '.json', {
                     method: 'PUT',
-                    body: JSON.stringify(pingData)
+                    body: JSON.stringify({
+                        name: playerName,
+                        lat: myLat,
+                        lng: myLng,
+                        time: now,
+                        timestamp: Date.now()
+                    })
                 }).then(function() {
                     setStatus("Ein Player hat deinen Standort erfragt (" + now + " Uhr)!", true);
                 }).catch(function() {});
@@ -1264,27 +1593,30 @@
                         var ping = pings[pid];
                         if (!ping || !ping.lat || !ping.lng) return;
 
+                        targetCoords[pid] = { lat: ping.lat, lng: ping.lng };
                         var playerCaught = playersCache[pid] && playersCache[pid].caught;
 
                         if (ping.timestamp !== lastPingTimestamps[pid]) {
                             lastPingTimestamps[pid] = ping.timestamp;
                             if (!playerCaught) playSound('ping');
 
+                            var distInfo = '';
+                            if (myLat !== null && myLng !== null && !playerCaught) {
+                                var dMeters = L.latLng(myLat, myLng).distanceTo(L.latLng(ping.lat, ping.lng));
+                                distInfo = '<br>Distanz: ' + (dMeters >= 1000 ? (dMeters / 1000).toFixed(2).replace('.', ',') + ' km' : Math.round(dMeters) + ' m');
+                            }
+
                             var safeName = escapeHtml(ping.name || 'Spieler');
                             var safeTime = escapeHtml(ping.time || '');
-                            var popupText = '<strong>' + safeName + '</strong>' + (playerCaught ? ' (GEFANGEN)' : '') + '<br>Ping: ' + safeTime + (ping.forced ? ' (Radar)' : '');
+                            var popupText = '<strong>' + safeName + '</strong>' + (playerCaught ? ' (GEFANGEN)' : '') + '<br>Ping: ' + safeTime + (ping.forced ? ' (Radar)' : '') + distInfo;
 
                             if (!targetMarkers[pid]) {
-                                targetMarkers[pid] = L.circleMarker([ping.lat, ping.lng], {
-                                    radius: 10,
-                                    fillColor: playerCaught ? '#777777' : '#007aff',
-                                    color: '#ffffff',
-                                    weight: 3,
-                                    fillOpacity: 0.9
+                                targetMarkers[pid] = L.marker([ping.lat, ping.lng], {
+                                    icon: createRadarIcon(playerCaught ? 'caught' : 'player')
                                 }).addTo(map).bindPopup(popupText).openPopup();
                             } else {
                                 targetMarkers[pid].setLatLng([ping.lat, ping.lng]);
-                                targetMarkers[pid].setStyle({ fillColor: playerCaught ? '#777777' : '#007aff' });
+                                targetMarkers[pid].setIcon(createRadarIcon(playerCaught ? 'caught' : 'player'));
                                 targetMarkers[pid].setPopupContent(popupText).openPopup();
                             }
 
@@ -1313,12 +1645,8 @@
                             var popupText = '<strong>HUNTER: ' + safeName + '</strong><br>Standort: ' + safeTime + ' Uhr';
 
                             if (!hunterMarkers[hid]) {
-                                hunterMarkers[hid] = L.circleMarker([ping.lat, ping.lng], {
-                                    radius: 11,
-                                    fillColor: '#ff3b30',
-                                    color: '#ffcc00',
-                                    weight: 3,
-                                    fillOpacity: 0.95
+                                hunterMarkers[hid] = L.marker([ping.lat, ping.lng], {
+                                    icon: createRadarIcon('hunter')
                                 }).addTo(map).bindPopup(popupText).openPopup();
                             } else {
                                 hunterMarkers[hid].setLatLng([ping.lat, ping.lng]);
@@ -1337,12 +1665,9 @@
             }
 
             function syncGameState() {
-                // Chat läuft auch weiter, falls jemand gefangen wurde oder Spiel zu Ende ist
                 fetchChatMessages();
-
                 if (isGameOver) return;
 
-                // 1. Events abgleichen
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/events.json')
                 .then(function(res) { return res.json(); })
                 .then(function(events) {
@@ -1377,7 +1702,6 @@
                     }
                 }).catch(function() {});
 
-                // 2. Spielerstatus & Catch / Spielende prüfen
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/players.json')
                 .then(function(res) { return res.json(); })
                 .then(function(players) {
@@ -1437,7 +1761,7 @@
 
                 var btn = document.getElementById('speed-hunt-btn');
                 btn.classList.add('used', 'running');
-                btn.innerText = "Speed Hunt AKTIV";
+                btn.innerText = "⚡ Speed Hunt AKTIV";
 
                 var until = Date.now() + 180000;
                 speedHuntUntil = until;
@@ -1461,7 +1785,7 @@
 
                 var btn = document.getElementById('scan-btn');
                 btn.classList.add('used');
-                btn.innerText = "Radar-Scan (genutzt)";
+                btn.innerText = "📡 Radar-Scan (genutzt)";
 
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/events/radarScan.json', {
                     method: 'PUT',
@@ -1512,7 +1836,7 @@
                     sendSystemMessage(pName + " wurde von " + playerName + " gefangen!");
                     setStatus(pName + " wurde als gefangen markiert!", true);
                     if (targetMarkers[pid]) {
-                        targetMarkers[pid].setStyle({ fillColor: '#777777' });
+                        targetMarkers[pid].setIcon(createRadarIcon('caught'));
                         targetMarkers[pid].setPopupContent('<strong>' + escapeHtml(pName) + '</strong> (GEFANGEN)');
                     }
                 }).catch(function() {});
@@ -1526,7 +1850,7 @@
 
                 var btn = document.getElementById('invis-btn');
                 btn.classList.add('used');
-                btn.innerText = "Unsichtbar (aktiv)";
+                btn.innerText = "👻 Unsichtbar (aktiv)";
 
                 setStatus("Unsichtbar-Joker aktiv: Nächster Ping wird übersprungen!", false);
             }
@@ -1540,7 +1864,7 @@
 
                 var btn = document.getElementById('ask-hunter-btn');
                 btn.classList.add('used');
-                btn.innerText = "Hunter erfragen (genutzt)";
+                btn.innerText = "📍 Hunter erfragen (genutzt)";
 
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/events/hunterPingReq.json', {
                     method: 'PUT',
