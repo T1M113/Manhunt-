@@ -132,13 +132,44 @@
             background: #121212;
         }
 
-        #hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1c1c1e; border-bottom: 1px solid #333; }
+        #hud { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #1c1c1e; border-bottom: 1px solid #333; gap: 6px; }
         .hud-box { text-align: center; }
-        .hud-title { font-size: 0.65rem; color: #aaa; text-transform: uppercase; }
-        .hud-value { font-size: 1.2rem; font-weight: bold; font-variant-numeric: tabular-nums; }
-        #role-badge { padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; }
+        .hud-title { font-size: 0.62rem; color: #aaa; text-transform: uppercase; }
+        .hud-value { font-size: 1.1rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        #role-badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 0.75rem; }
 
-        #gps-status { background: #2c2c2e; text-align: center; padding: 8px; font-size: 0.85rem; color: #ffcc00; }
+        /* Chat Button im HUD */
+        #open-chat-btn {
+            position: relative;
+            background: #2c2c2e;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        #chat-badge {
+            display: none;
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ff3b30;
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            border-radius: 9px;
+            text-align: center;
+            padding: 0 4px;
+            box-shadow: 0 0 6px rgba(255, 59, 48, 0.8);
+        }
+
+        #gps-status { background: #2c2c2e; text-align: center; padding: 7px 8px; font-size: 0.82rem; color: #ffcc00; }
         #gps-status.alert { background: #5c1612; color: #ffffff; font-weight: bold; }
         #map { flex: 1; width: 100%; background: #222; }
 
@@ -164,19 +195,150 @@
             z-index: 9999;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 16px;
         }
         .modal-card {
             background: #1c1c1e;
             border: 1px solid #444;
             border-radius: 14px;
-            padding: 20px;
+            padding: 18px;
             width: 100%;
-            max-width: 340px;
+            max-width: 360px;
             text-align: center;
         }
-        .modal-card h2 { font-size: 1.3rem; margin-bottom: 10px; color: #fff; }
+        .modal-card h2 { font-size: 1.25rem; margin-bottom: 10px; color: #fff; }
         .modal-card p { font-size: 0.9rem; color: #ccc; margin-bottom: 16px; line-height: 1.4; }
+
+        /* Chat Modal Styling */
+        #chat-modal .modal-card {
+            display: flex;
+            flex-direction: column;
+            height: 75vh;
+            max-height: 540px;
+            text-align: left;
+            padding: 14px;
+        }
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .chat-header h2 { margin: 0; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase; }
+        .chat-close-x {
+            background: #2c2c2e;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .chat-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .chat-tab {
+            flex: 1;
+            padding: 9px 6px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #121212;
+            color: #aaa;
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+        }
+        .chat-tab.active-hunter-tab { border-color: #ff3b30; background: #3d1412; color: #fff; }
+        .chat-tab.active-player-tab { border-color: #007aff; background: #0d2540; color: #fff; }
+        .chat-tab.active-global-tab { border-color: #ffcc00; background: #3d330f; color: #fff; }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 6px 4px;
+            background: #121212;
+            border: 1px solid #2c2c2e;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .chat-msg {
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            line-height: 1.35;
+            max-width: 88%;
+            word-wrap: break-word;
+            background: #242426;
+            color: #fff;
+            align-self: flex-start;
+        }
+        .chat-msg.me {
+            align-self: flex-end;
+            background: #3d1412;
+            border: 1px solid #ff3b30;
+        }
+        .chat-msg.me.player-me {
+            background: #0d2540;
+            border: 1px solid #007aff;
+        }
+        .chat-msg.system {
+            align-self: center;
+            max-width: 96%;
+            width: 100%;
+            background: #332900;
+            border: 1px solid #665200;
+            color: #ffd60a;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .chat-meta {
+            font-size: 0.68rem;
+            color: #aaa;
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+        .chat-msg.me .chat-meta { color: #ff8e88; }
+        .chat-msg.me.player-me .chat-meta { color: #70b5ff; }
+        .chat-empty {
+            color: #666;
+            font-size: 0.82rem;
+            text-align: center;
+            margin: auto;
+            padding: 20px 10px;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        #chat-input {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: #121212;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        #chat-input:focus { border-color: #ffcc00; }
+        #chat-send-btn {
+            padding: 0 16px;
+            border: none;
+            border-radius: 10px;
+            background: #ff3b30;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
         .stats-summary {
             background: #121212;
             border: 1px solid #333;
@@ -270,23 +432,27 @@
         </div>
 
         <button type="button" id="start-btn">Spiel starten</button>
-        <div class="version-tag">v2.5 (Wake Lock + Sound + Catch + KM-Übersicht)</div>
+        <div class="version-tag">v2.6 (Wake Lock + Sound + Catch + KM + Team/Global-Chat)</div>
     </div>
 
     <div id="game-screen">
         <div id="hud">
             <div>
                 <div id="role-badge">HUNTER</div>
-                <div id="player-label-info" style="font-size: 0.65rem; color: #aaa; margin-top: 3px; text-align: center;">Name</div>
+                <div id="player-label-info" style="font-size: 0.65rem; color: #aaa; margin-top: 2px; text-align: center;">Name</div>
             </div>
             <div class="hud-box">
                 <div class="hud-title">Restzeit</div>
                 <div class="hud-value" id="game-timer">30:00</div>
             </div>
             <div class="hud-box">
-                <div class="hud-title">Nächster Ping</div>
+                <div class="hud-title">Ping</div>
                 <div class="hud-value" id="ping-timer" style="color: #ffcc00;">03:00</div>
             </div>
+            <button type="button" id="open-chat-btn">
+                Chat
+                <span id="chat-badge">0</span>
+            </button>
         </div>
 
         <div id="gps-status">Suche GPS-Signal...</div>
@@ -306,6 +472,25 @@
             <div id="player-controls" class="btn-row" style="display: none;">
                 <button type="button" id="invis-btn" class="action-btn">Unsichtbar (1x)</button>
                 <button type="button" id="ask-hunter-btn" class="action-btn">Hunter erfragen (1x)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal (Team & Global) -->
+    <div id="chat-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="chat-header">
+                <h2>Tactical Chat</h2>
+                <button type="button" id="chat-close-btn" class="chat-close-x">✕</button>
+            </div>
+            <div class="chat-tabs">
+                <button type="button" id="tab-team" class="chat-tab">Team</button>
+                <button type="button" id="tab-global" class="chat-tab">Global (Alle)</button>
+            </div>
+            <div id="chat-messages"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Nachricht an Team..." maxlength="240" autocomplete="off">
+                <button type="button" id="chat-send-btn">➤</button>
             </div>
         </div>
     </div>
@@ -342,7 +527,6 @@
                 try {
                     if ('wakeLock' in navigator) {
                         wakeLock = await navigator.wakeLock.request('screen');
-                        console.log('Wake Lock aktiv');
                     }
                 } catch (err) {
                     console.log('Wake Lock nicht möglich:', err);
@@ -440,6 +624,19 @@
                             cOsc.stop(cStart + 0.35);
                         });
                         if (navigator.vibrate) navigator.vibrate([500, 150, 500]);
+                    } else if (type === 'chat') {
+                        var mOsc = audioCtx.createOscillator();
+                        var mGain = audioCtx.createGain();
+                        mOsc.type = 'sine';
+                        mOsc.frequency.setValueAtTime(660, now);
+                        mOsc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                        mGain.gain.setValueAtTime(0.18, now);
+                        mGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                        mOsc.connect(mGain);
+                        mGain.connect(audioCtx.destination);
+                        mOsc.start(now);
+                        mOsc.stop(now + 0.14);
+                        if (navigator.vibrate) navigator.vibrate(70);
                     }
                 } catch (err) {
                     console.log('Sound Fehler:', err);
@@ -467,6 +664,14 @@
             var totalDistanceMeters = 0;
             var lastTrackLatLng = null;
             var lastSyncedMeters = 0;
+
+            // === CHAT STATE ===
+            var activeChatChannel = 'team'; // 'team' oder 'global'
+            var chatOpen = false;
+            var chatMessagesCache = { team: [], global: [] };
+            var seenChatIds = {};
+            var unreadChatCount = 0;
+            var chatInitialized = false;
 
             var gameSecondsLeft = 1800;
             var pingIntervalSeconds = 180;
@@ -543,6 +748,16 @@
                 document.getElementById('end-modal').style.display = 'none';
             });
 
+            // Chat Event-Listener
+            document.getElementById('open-chat-btn').addEventListener('click', openChat);
+            document.getElementById('chat-close-btn').addEventListener('click', closeChat);
+            document.getElementById('tab-team').addEventListener('click', function() { switchChatTab('team'); });
+            document.getElementById('tab-global').addEventListener('click', function() { switchChatTab('global'); });
+            document.getElementById('chat-send-btn').addEventListener('click', sendChatMessage);
+            document.getElementById('chat-input').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+
             function escapeHtml(str) {
                 return String(str).replace(/[&<>"']/g, function(c) {
                     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -561,6 +776,195 @@
                 el.className = isAlert ? 'alert' : '';
             }
 
+            // === CHAT FUNKTIONEN ===
+            function getTeamChatPath() {
+                return selectedRole === 'Hunter' ? 'hunter' : 'player';
+            }
+
+            function updateChatBadge() {
+                var badge = document.getElementById('chat-badge');
+                if (unreadChatCount > 0 && !chatOpen) {
+                    badge.innerText = unreadChatCount > 9 ? '9+' : String(unreadChatCount);
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            function updateChatTabUI() {
+                var teamTab = document.getElementById('tab-team');
+                var globalTab = document.getElementById('tab-global');
+                var input = document.getElementById('chat-input');
+                var sendBtn = document.getElementById('chat-send-btn');
+
+                teamTab.innerText = 'Team (' + selectedRole + ')';
+                teamTab.className = 'chat-tab';
+                globalTab.className = 'chat-tab';
+
+                if (activeChatChannel === 'team') {
+                    teamTab.classList.add(selectedRole === 'Hunter' ? 'active-hunter-tab' : 'active-player-tab');
+                    input.placeholder = 'Nachricht an ' + selectedRole + '-Team...';
+                    sendBtn.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
+                } else {
+                    globalTab.classList.add('active-global-tab');
+                    input.placeholder = 'Nachricht an alle...';
+                    sendBtn.style.background = '#ff9500';
+                }
+            }
+
+            function openChat() {
+                initAudio();
+                chatOpen = true;
+                unreadChatCount = 0;
+                updateChatBadge();
+                updateChatTabUI();
+                renderChatMessages();
+                document.getElementById('chat-modal').style.display = 'flex';
+            }
+
+            function closeChat() {
+                chatOpen = false;
+                document.getElementById('chat-modal').style.display = 'none';
+            }
+
+            function switchChatTab(channel) {
+                activeChatChannel = channel;
+                updateChatTabUI();
+                renderChatMessages();
+            }
+
+            function renderChatMessages() {
+                var container = document.getElementById('chat-messages');
+                var list = chatMessagesCache[activeChatChannel] || [];
+
+                if (list.length === 0) {
+                    container.innerHTML = '<div class="chat-empty">Noch keine Nachrichten in diesem Kanal.</div>';
+                    return;
+                }
+
+                var html = '';
+                list.forEach(function(msg) {
+                    if (msg.isSystem) {
+                        html += '<div class="chat-msg system">' + escapeHtml(msg.text) + '</div>';
+                    } else {
+                        var isMe = msg.senderId === myId;
+                        var roleClass = (isMe && selectedRole === 'Player') ? ' player-me' : '';
+                        var nameLabel = isMe ? escapeHtml(msg.name) + ' (Du)' : escapeHtml(msg.name) + ' (' + escapeHtml(msg.role || '') + ')';
+                        html += '<div class="chat-msg' + (isMe ? ' me' + roleClass : '') + '">'
+                            + '<div class="chat-meta">' + nameLabel + ' • ' + escapeHtml(msg.time || '') + '</div>'
+                            + escapeHtml(msg.text)
+                            + '</div>';
+                    }
+                });
+
+                container.innerHTML = html;
+                container.scrollTop = container.scrollHeight;
+            }
+
+            function sendChatMessage() {
+                if (!roomCode) return;
+                var input = document.getElementById('chat-input');
+                var text = input.value.trim();
+                if (!text) return;
+
+                input.value = '';
+                var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                var path = activeChatChannel === 'team' ? getTeamChatPath() : 'global';
+
+                var payload = {
+                    senderId: myId,
+                    name: playerName,
+                    role: selectedRole,
+                    text: text,
+                    time: now,
+                    timestamp: Date.now(),
+                    isSystem: false
+                };
+
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/chat/' + path + '.json', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                }).then(function() {
+                    fetchChatMessages();
+                }).catch(function() {});
+            }
+
+            function sendSystemMessage(text) {
+                if (!roomCode) return;
+                var now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                var payload = {
+                    senderId: 'system',
+                    name: 'System',
+                    role: 'System',
+                    text: text,
+                    time: now,
+                    timestamp: Date.now(),
+                    isSystem: true
+                };
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/chat/global.json', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                }).catch(function() {});
+            }
+
+            function fetchChatMessages() {
+                if (!roomCode) return;
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/chat.json')
+                .then(function(res) { return res.json(); })
+                .then(function(chatData) {
+                    var teamKey = getTeamChatPath();
+                    var newTeam = [];
+                    var newGlobal = [];
+                    var hasNewIncoming = false;
+
+                    if (chatData && chatData[teamKey]) {
+                        Object.keys(chatData[teamKey]).forEach(function(k) {
+                            var msg = chatData[teamKey][k];
+                            if (!msg) return;
+                            newTeam.push(msg);
+                            var uid = 'team_' + k;
+                            if (!seenChatIds[uid]) {
+                                seenChatIds[uid] = true;
+                                if (chatInitialized && msg.senderId !== myId) {
+                                    hasNewIncoming = true;
+                                    if (!chatOpen) unreadChatCount++;
+                                }
+                            }
+                        });
+                    }
+
+                    if (chatData && chatData.global) {
+                        Object.keys(chatData.global).forEach(function(k) {
+                            var msg = chatData.global[k];
+                            if (!msg) return;
+                            newGlobal.push(msg);
+                            var uid = 'global_' + k;
+                            if (!seenChatIds[uid]) {
+                                seenChatIds[uid] = true;
+                                if (chatInitialized && msg.senderId !== myId && !msg.isSystem) {
+                                    hasNewIncoming = true;
+                                    if (!chatOpen) unreadChatCount++;
+                                }
+                            }
+                        });
+                    }
+
+                    newTeam.sort(function(a, b) { return (a.timestamp || 0) - (b.timestamp || 0); });
+                    newGlobal.sort(function(a, b) { return (a.timestamp || 0) - (b.timestamp || 0); });
+
+                    chatMessagesCache.team = newTeam;
+                    chatMessagesCache.global = newGlobal;
+                    chatInitialized = true;
+
+                    if (hasNewIncoming && !chatOpen) {
+                        playSound('chat');
+                    }
+                    updateChatBadge();
+                    if (chatOpen) renderChatMessages();
+                }).catch(function() {});
+            }
+
+            // === DISTANZ & STATS ===
             function syncMyDistance(force) {
                 if (!roomCode) return;
                 if (!force && (totalDistanceMeters - lastSyncedMeters < 10)) return;
@@ -627,7 +1031,6 @@
                 document.getElementById('game-timer').innerText = "ENDE!";
                 setStatus(title, true);
 
-                // Kurz nach dem letzten Sync alle aktuellen KM-Werte aus Firebase ziehen
                 setTimeout(function() {
                     fetch(FIREBASE_URL + '/games/' + roomCode + '/players.json')
                     .then(function(res) { return res.json(); })
@@ -672,6 +1075,7 @@
                 badge.innerText = selectedRole.toUpperCase();
                 badge.style.background = selectedRole === 'Hunter' ? '#ff3b30' : '#007aff';
                 document.getElementById('player-label-info').innerText = playerName;
+                updateChatTabUI();
 
                 fetch(FIREBASE_URL + '/games/' + roomCode + '/config/totalPlayers.json', {
                     method: 'PUT',
@@ -697,6 +1101,7 @@
                 }
 
                 setInterval(syncGameState, 2000);
+                fetchChatMessages();
 
                 gameSecondsLeft = selectedMinutes * 60;
                 document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
@@ -760,7 +1165,6 @@
                     myLng = position.coords.longitude;
                     var accuracy = Math.round(position.coords.accuracy);
 
-                    // Lokale Distanz aufaddieren (mit Genauigkeits- und Sprungfilter)
                     if (typeof L !== 'undefined' && accuracy < 30) {
                         var currentLatLng = L.latLng(myLat, myLng);
                         if (lastTrackLatLng) {
@@ -933,6 +1337,9 @@
             }
 
             function syncGameState() {
+                // Chat läuft auch weiter, falls jemand gefangen wurde oder Spiel zu Ende ist
+                fetchChatMessages();
+
                 if (isGameOver) return;
 
                 // 1. Events abgleichen
@@ -977,7 +1384,6 @@
                     if (!players) return;
                     playersCache = players;
 
-                    // Andere Spieler benachrichtigen, wenn ein neuer Player gefangen wurde
                     Object.keys(players).forEach(function(id) {
                         if (players[id] && players[id].role === 'Player' && players[id].caught === true) {
                             if (!knownCaughtIds[id]) {
@@ -999,7 +1405,6 @@
                         return players[id] && players[id].role === 'Player';
                     });
 
-                    // Prüfen, ob ich selbst gefangen wurde
                     if (selectedRole === 'Player' && !isCaught && players[myId] && players[myId].caught) {
                         isCaught = true;
                         stopGPS();
@@ -1009,7 +1414,6 @@
                         showEndModal("GEFANGEN!", "Der Hunter hat dich geschnappt. Dein GPS-Tracking wurde automatisch beendet.", false);
                     }
 
-                    // Prüfen, ob ALLE Player gefangen wurden
                     if (playerIds.length > 0) {
                         var allCaught = playerIds.every(function(id) {
                             return players[id].caught === true;
@@ -1021,7 +1425,6 @@
                     }
                 }).catch(function() {});
 
-                // 3. Falls Player gerade den Hunter erfragt hat, Antwort abholen
                 if (selectedRole === 'Player' && askHunterUsed && !hunterPingReceived) {
                     fetchHunterPingsForPlayer();
                 }
@@ -1047,6 +1450,7 @@
                     body: JSON.stringify(until)
                 }).catch(function() {});
 
+                sendSystemMessage("Speed Hunt von " + playerName + " gestartet! (Pings alle 30s)");
                 setStatus("SPEED HUNT GESTARTET! 3 Min. lang alle 30 Sek. ein Ping!", true);
             }
 
@@ -1064,6 +1468,7 @@
                     body: JSON.stringify(Date.now())
                 }).catch(function() {});
 
+                sendSystemMessage("Radar-Scan von " + playerName + " ausgelöst!");
                 setStatus("Radar-Scan ausgelöst! Warte auf Live-Positionen...", true);
             }
 
@@ -1104,6 +1509,7 @@
                     body: JSON.stringify(true)
                 }).then(function() {
                     playSound('caught');
+                    sendSystemMessage(pName + " wurde von " + playerName + " gefangen!");
                     setStatus(pName + " wurde als gefangen markiert!", true);
                     if (targetMarkers[pid]) {
                         targetMarkers[pid].setStyle({ fillColor: '#777777' });
@@ -1141,6 +1547,7 @@
                     body: JSON.stringify(hunterReqTime)
                 }).catch(function() {});
 
+                sendSystemMessage(playerName + " hat den Hunter-Standort erfragt!");
                 setStatus("Hunter-Standort angefragt... warte auf Antwort.", true);
             }
         } catch (err) {
