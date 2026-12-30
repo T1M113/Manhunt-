@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Manhunt Tactical</title>
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <link rel="stylesheet" href="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.css](https://unpkg.com/leaflet@1.9.4/dist/leaflet.css)" />
+    <script src="[https://unpkg.com/leaflet@1.9.4/dist/leaflet.js](https://unpkg.com/leaflet@1.9.4/dist/leaflet.js)" defer></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -683,6 +683,7 @@
             Spiel starten
         </button>
         <div class="version-tag">v2.7 • Tactical UI • Dark & Hell Map</div>
+        <div style="text-align:center; font-size:0.7rem; color:#666d7a; margin-top:6px;">© 2026 T1M113</div>
     </div>
 
     <div id="game-screen">
@@ -776,7 +777,7 @@
     <script>
     (function() {
         try {
-            var FIREBASE_URL = "https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app";
+            var FIREBASE_URL = "[https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app](https://manhunt-705aa-default-rtdb.europe-west1.firebasedatabase.app)";
 
             // === SCREEN WAKE LOCK ===
             var wakeLock = null;
@@ -793,11 +794,24 @@
                 }
             });
 
-            // === TASCHEN-SCHUTZ (beforeunload) ===
+            // === TASCHEN-SCHUTZ (beforeunload + Android-Zurück-Blocker) ===
+            function aktiviereZurueckSchutz() {
+                try {
+                    history.pushState({ inGame: true }, '', location.href);
+                } catch (err) {}
+            }
+
             window.addEventListener('beforeunload', function(e) {
                 if (!isGameOver && !isCaught && document.getElementById('game-screen').style.display === 'flex') {
                     e.preventDefault();
                     e.returnValue = '';
+                }
+            });
+
+            window.addEventListener('popstate', function() {
+                if (!isGameOver && !isCaught && document.getElementById('game-screen').style.display === 'flex') {
+                    aktiviereZurueckSchutz();
+                    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
                 }
             });
 
@@ -1352,6 +1366,7 @@
             function startGame() {
                 initAudio();
                 keepScreenAwake();
+                aktiviereZurueckSchutz();
 
                 var rawCode = document.getElementById('room-input').value.trim().toUpperCase();
                 roomCode = rawCode.replace(/[.#$\[\]\/]/g, '_');
@@ -1866,4 +1881,3 @@
     </script>
 </body>
 </html>
-```[cite: 1]
