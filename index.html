@@ -177,6 +177,20 @@
         }
         .modal-card h2 { font-size: 1.3rem; margin-bottom: 10px; color: #fff; }
         .modal-card p { font-size: 0.9rem; color: #ccc; margin-bottom: 16px; line-height: 1.4; }
+        .stats-summary {
+            background: #121212;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        .stats-summary strong.hunter-title { color: #ff3b30; display: block; margin-top: 4px; }
+        .stats-summary strong.player-title { color: #007aff; display: block; margin-top: 8px; }
+        .stats-row { display: flex; justify-content: space-between; color: #eee; border-bottom: 1px solid #222; padding: 2px 0; }
+        .stats-row:last-child { border-bottom: none; }
         .catch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
         .catch-player-btn {
             padding: 13px;
@@ -210,12 +224,12 @@
             <strong>Ziel:</strong> Hunter jagen Player. Player senden alle 3 Min. automatisch Pings. Sind alle Player gefangen, endet das Spiel.
             <strong>Allgemein:</strong> Alle nutzen denselben Spiel-Code. Jeder Joker ist pro Partie 1x nutzbar.
             <strong class="hunter-title">Hunter-Joker & Aktionen:</strong>
-            • <em>Speed Hunt:</em> 3 Min. lang alle 30 Sek. ein Ping.<br>
-            • <em>Radar-Scan:</em> Sofortiger Live-Ping aller Player.<br>
-            • <em>Catch:</em> Markiert einen gefangenen Player.
+            - <em>Speed Hunt:</em> 3 Min. lang alle 30 Sek. ein Ping.<br>
+            - <em>Radar-Scan:</em> Sofortiger Live-Ping aller Player.<br>
+            - <em>Catch:</em> Markiert einen gefangenen Player.
             <strong class="player-title">Player-Joker:</strong>
-            • <em>Unsichtbar:</em> Überspringt den nächsten Ping.<br>
-            • <em>Hunter erfragen:</em> Zeigt den aktuellen Standort des Hunters (mit Zeitstempel).
+            - <em>Unsichtbar:</em> Überspringt den nächsten Ping.<br>
+            - <em>Hunter erfragen:</em> Zeigt den aktuellen Standort des Hunters (mit Zeitstempel).
         </div>
 
         <div class="box-wrap">
@@ -256,7 +270,7 @@
         </div>
 
         <button type="button" id="start-btn">Spiel starten</button>
-        <div class="version-tag">v2.4 (Wake Lock + Sound + Catch-Broadcast)</div>
+        <div class="version-tag">v2.5 (Wake Lock + Sound + Catch + KM-Übersicht)</div>
     </div>
 
     <div id="game-screen">
@@ -306,11 +320,12 @@
         </div>
     </div>
 
-    <!-- Status-Overlay (Gefangen / Spiel beendet) -->
+    <!-- Status-Overlay (Gefangen / Spiel beendet + KM-Übersicht) -->
     <div id="end-modal" class="modal-overlay">
         <div class="modal-card">
             <h2 id="end-modal-title" style="color: #ff3b30;">SPIEL BEENDET</h2>
             <p id="end-modal-text"></p>
+            <div id="end-modal-stats" class="stats-summary" style="display: none;"></div>
             <button type="button" id="end-modal-ok" class="modal-close-btn">Verstanden</button>
         </div>
     </div>
@@ -448,6 +463,11 @@
             var myLng = null;
             var gpsWatchId = null;
 
+            // === LOKALES KM-TRACKING ===
+            var totalDistanceMeters = 0;
+            var lastTrackLatLng = null;
+            var lastSyncedMeters = 0;
+
             var gameSecondsLeft = 1800;
             var pingIntervalSeconds = 180;
             var pingSecondsLeft = 180;
@@ -541,10 +561,84 @@
                 el.className = isAlert ? 'alert' : '';
             }
 
-            function showEndModal(title, text) {
+            function syncMyDistance(force) {
+                if (!roomCode) return;
+                if (!force && (totalDistanceMeters - lastSyncedMeters < 10)) return;
+                lastSyncedMeters = totalDistanceMeters;
+                var kmVal = Number((totalDistanceMeters / 1000).toFixed(2));
+                fetch(FIREBASE_URL + '/games/' + roomCode + '/players/' + myId + '/distanceKm.json', {
+                    method: 'PUT',
+                    body: JSON.stringify(kmVal)
+                }).catch(function() {});
+            }
+
+            function buildStatsHtml(players) {
+                if (!players) return '';
+                var hunters = [];
+                var runners = [];
+
+                Object.keys(players).forEach(function(id) {
+                    var p = players[id];
+                    if (!p) return;
+                    var dist = (typeof p.distanceKm === 'number') ? p.distanceKm.toFixed(2) : '0.00';
+                    var entry = { name: p.name || 'Spieler', dist: dist };
+                    if (p.role === 'Hunter') {
+                        hunters.push(entry);
+                    } else {
+                        runners.push(entry);
+                    }
+                });
+
+                var html = '';
+                if (hunters.length > 0) {
+                    html += '<strong class="hunter-title">Hunter</strong>';
+                    hunters.forEach(function(h) {
+                        html += '<div class="stats-row"><span>' + escapeHtml(h.name) + '</span><span>' + h.dist.replace('.', ',') + ' km</span></div>';
+                    });
+                }
+                if (runners.length > 0) {
+                    html += '<strong class="player-title">Player</strong>';
+                    runners.forEach(function(r) {
+                        html += '<div class="stats-row"><span>' + escapeHtml(r.name) + '</span><span>' + r.dist.replace('.', ',') + ' km</span></div>';
+                    });
+                }
+                return html;
+            }
+
+            function showEndModal(title, text, showStats) {
                 document.getElementById('end-modal-title').innerText = title;
                 document.getElementById('end-modal-text').innerText = text;
+                var statsEl = document.getElementById('end-modal-stats');
+                if (showStats) {
+                    statsEl.innerHTML = buildStatsHtml(playersCache);
+                    statsEl.style.display = 'block';
+                } else {
+                    statsEl.style.display = 'none';
+                }
                 document.getElementById('end-modal').style.display = 'flex';
+            }
+
+            function finishGameWithStats(title, text) {
+                if (isGameOver) return;
+                isGameOver = true;
+                stopGPS();
+                syncMyDistance(true);
+                playSound('caught');
+                document.getElementById('game-timer').innerText = "ENDE!";
+                setStatus(title, true);
+
+                // Kurz nach dem letzten Sync alle aktuellen KM-Werte aus Firebase ziehen
+                setTimeout(function() {
+                    fetch(FIREBASE_URL + '/games/' + roomCode + '/players.json')
+                    .then(function(res) { return res.json(); })
+                    .then(function(players) {
+                        if (players) playersCache = players;
+                        showEndModal(title, text, true);
+                    })
+                    .catch(function() {
+                        showEndModal(title, text, true);
+                    });
+                }, 600);
             }
 
             function stopGPS() {
@@ -590,6 +684,7 @@
                         name: playerName,
                         role: selectedRole,
                         caught: false,
+                        distanceKm: 0,
                         joinedAt: gameStartTime
                     })
                 }).catch(function() {});
@@ -626,7 +721,8 @@
                         gameSecondsLeft--;
                         document.getElementById('game-timer').innerText = formatTime(gameSecondsLeft);
                     } else {
-                        document.getElementById('game-timer').innerText = "ENDE!";
+                        finishGameWithStats("SPIELZEIT ABGELAUFEN!", "Die Zeit ist um. Hier sind die absolvierten Kilometer:");
+                        return;
                     }
 
                     if (speedHuntUntil > 0 && Date.now() >= speedHuntUntil) {
@@ -663,6 +759,21 @@
                     myLat = position.coords.latitude;
                     myLng = position.coords.longitude;
                     var accuracy = Math.round(position.coords.accuracy);
+
+                    // Lokale Distanz aufaddieren (mit Genauigkeits- und Sprungfilter)
+                    if (typeof L !== 'undefined' && accuracy < 30) {
+                        var currentLatLng = L.latLng(myLat, myLng);
+                        if (lastTrackLatLng) {
+                            var step = lastTrackLatLng.distanceTo(currentLatLng);
+                            if (step > 5 && step < 100) {
+                                totalDistanceMeters += step;
+                                lastTrackLatLng = currentLatLng;
+                                syncMyDistance(false);
+                            }
+                        } else {
+                            lastTrackLatLng = currentLatLng;
+                        }
+                    }
 
                     if (selectedRole === 'Player' && !invisActive && speedHuntUntil === 0) {
                         setStatus("GPS aktiv (±" + accuracy + "m)", false);
@@ -892,9 +1003,10 @@
                     if (selectedRole === 'Player' && !isCaught && players[myId] && players[myId].caught) {
                         isCaught = true;
                         stopGPS();
+                        syncMyDistance(true);
                         playSound('caught');
                         setStatus("DU WURDEST GEFANGEN! GPS-Tracking gestoppt.", true);
-                        showEndModal("GEFANGEN!", "Der Hunter hat dich geschnappt. Dein GPS-Tracking wurde automatisch beendet.");
+                        showEndModal("GEFANGEN!", "Der Hunter hat dich geschnappt. Dein GPS-Tracking wurde automatisch beendet.", false);
                     }
 
                     // Prüfen, ob ALLE Player gefangen wurden
@@ -904,12 +1016,7 @@
                         });
 
                         if (allCaught && !isGameOver) {
-                            isGameOver = true;
-                            stopGPS();
-                            playSound('caught');
-                            document.getElementById('game-timer').innerText = "ENDE!";
-                            setStatus("SPIEL BEENDET – Alle Player wurden gefangen!", true);
-                            showEndModal("SPIEL BEENDET!", "Alle Player wurden gefangen. Die Jagd ist vorbei!");
+                            finishGameWithStats("SPIEL BEENDET!", "Alle Player wurden gefangen. Hier sind die absolvierten Kilometer:");
                         }
                     }
                 }).catch(function() {});
